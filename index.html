@@ -1,0 +1,85 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REAL MISSION — DEC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff7ed;color:#431c0b;font-family:Arial,sans-serif}
+header{background:linear-gradient(135deg,#ff7a18,#ffad42);color:white;padding:30px 22px;border-radius:0 0 28px 28px}
+header h1{margin:0;font-size:27px;letter-spacing:1px}
+header p{margin:8px 0 0}
+main{max-width:480px;margin:24px auto;padding:0 18px}
+.card{background:white;border-radius:20px;padding:22px;margin-bottom:16px;box-shadow:0 5px 20px #9a34120c}
+h2{font-size:19px;margin:0 0 8px}
+.sub{color:#98715c;font-size:13px}
+input{width:100%;padding:14px;border:1px solid #f3c9a5;border-radius:12px;margin-top:12px;font-size:16px}
+.pin-wrap{position:relative}
+.pin-wrap input{padding-right:55px}
+.eye{position:absolute;right:8px;top:18px;width:42px;height:40px;background:#fff1df;color:#a64b0b;border:0;margin:0;padding:8px;font-size:19px}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#f47716;color:white;font-size:16px;font-weight:bold;margin-top:14px}
+.status{padding:12px;border-radius:12px;background:#fff1df;color:#8a3b0b;font-size:13px;margin-top:14px}
+.warning{background:#fff8e8;border:1px solid #ffd69b;color:#8a4b12;border-radius:12px;padding:12px;margin-top:12px;font-size:12px;line-height:1.6}
+footer{text-align:center;color:#a77b60;font-size:12px;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>REAL MISSION 🍊</h1>
+<p>DECEMBER MISSION 2026</p>
+</header>
+<main>
+<section class="card">
+<h2>ยินดีต้อนรับสมาชิก</h2>
+<p class="sub">เข้าสู่ระบบภารกิจประจำเดือนธันวาคม</p>
+
+<input id="member" placeholder="ชื่อสมาชิก">
+
+<div class="pin-wrap">
+<input id="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
+<button type="button" class="eye" id="eye" onclick="togglePin()" aria-label="แสดงหรือซ่อนรหัส">👁️</button>
+</div>
+
+<div class="warning">
+🔔 กรุณาจดจำ PIN 4 หลักของคุณ หรือจดบันทึกเก็บไว้ในที่ปลอดภัย เพื่อป้องกันการลืมรหัสผ่าน ไม่ควรแคปหน้าจอที่มีรหัสเปิดเผยให้ผู้อื่นเห็น
+</div>
+
+<button onclick="login()">เข้าสู่ระบบ</button>
+<div class="status" id="status">ระบบ REAL MISSION พร้อมเตรียมเชื่อมต่อ</div>
+</section>
+
+<section class="card">
+<h2>ภารกิจของฉัน</h2>
+<p class="sub">ตรวจสอบงาน ส่งลิงก์ และติดตามหลักฐานการกด</p>
+<div class="status">ระบบสมาชิกจะเปิดใช้งานหลังตั้งค่าการเข้าสู่ระบบอย่างปลอดภัย</div>
+</section>
+</main>
+<footer>REAL MISSION DECEMBER 2026</footer>
+
+<script>
+function togglePin(){
+ const pin=document.getElementById('pin');
+ const eye=document.getElementById('eye');
+ if(pin.type==='password'){
+  pin.type='text';
+  eye.textContent='🙈';
+ }else{
+  pin.type='password';
+  eye.textContent='👁️';
+ }
+}
+function login(){
+ const name=document.getElementById('member').value.trim();
+ const pin=document.getElementById('pin').value.trim();
+ const status=document.getElementById('status');
+ if(!name||!/^\d{4}$/.test(pin)){
+  status.textContent='กรุณากรอกชื่อและ PIN 4 หลักให้ครบ';
+  return;
+ }
+ status.textContent='ยังไม่ได้เปิดระบบยืนยันตัวตน กรุณารอการตั้งค่าจากผู้ดูแลระบบ';
+}
+</script>
+</body>
+</html>

@@ -244,16 +244,55 @@ async function loadMemberMissions(){
  $('allMissions').innerHTML=(all||[]).map(m=>`<div class="item"><b>${esc(m.product_name)}</b> <span class="pill">${statusText(m.status)}</span><p>เจ้าของ: ${esc(m.owner_id.slice(0,8))} · กดแล้ว ${clicks[m.id]||0} คน</p><button onclick="recordClick(${JSON.stringify(m).replace(/"/g,'&quot;')})">เปิดคลิปและบันทึกคลิก</button></div>`).join('')||'ยังไม่มีภารกิจ';
  $('myMissions').innerHTML=(mine||[]).map(m=>`<div class="item"><b>${esc(m.product_name)}</b><p>สถานะ: ${statusText(m.status)}</p><p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p><p>หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p><input id="proof-${m.id}" placeholder="วางลิงก์รูปหลักฐาน"><button onclick="sendProof('${m.id}')">ส่งหลักฐาน</button></div>`).join('')||'คุณยังไม่ได้ส่งภารกิจ';
 }
+
 async function sendProof(id){
- const url=$('proof-'+id).value.trim();if(!/^https?:\/\/\S+/i.test(url)){alert('กรุณาวางลิงก์รูปหลักฐาน');return}
+ const url=$('proof-'+id).value.trim();
+
+ if(!/^https?:\/\/\S+/i.test(url)){
+  alert('กรุณาวางลิงก์รูปหลักฐาน');
+  return;
+ }
+
  try{
-  const {error}=await db.from('mission_proofs').insert({mission_id:id,member_id:currentUser.id,image_url:url});
+  const {data:proof,error}=await db
+   .from('mission_proofs')
+   .insert({
+    mission_id:id,
+    member_id:currentUser.id,
+    image_url:url
+   })
+   .select('id')
+   .single();
+
   if(error)throw error;
-  const {error:ue}=await db.from('missions').update({status:'ready_review'}).eq('id',id);
+
+  const {error:ue}=await db
+   .from('missions')
+   .update({status:'ready_review'})
+   .eq('id',id);
+
   if(ue)throw ue;
-  alert('ส่งหลักฐานแล้ว');await refreshAll();
- }catch(e){alert('ส่งหลักฐานไม่สำเร็จ: '+e.message)}
+
+  const {error:aiError}=await db.functions.invoke(
+   'check-mission-proof',
+   {body:{proof_id:proof.id}}
+  );
+
+  await refreshAll();
+
+  if(aiError){
+   alert('ส่งหลักฐานแล้ว แต่ AI ตรวจไม่สำเร็จ กรุณาแจ้งแอดมิน');
+   console.error(aiError);
+   return;
+  }
+
+  alert('ส่งหลักฐานเรียบร้อยแล้ว ระบบ AI กำลังตรวจสอบ');
+
+ }catch(e){
+  alert('ส่งหลักฐานไม่สำเร็จ: '+e.message);
+ }
 }
+
 async function reportIssue(){
  const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();
  if(!mission){alert('กรุณากรอกรหัสภารกิจ');return}

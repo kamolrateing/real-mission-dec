@@ -19,6 +19,22 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.67.1
+          
+      - name: Check Token Format
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+
+          token = os.environ.get("SUPABASE_ACCESS_TOKEN", "")
+          print("Token exists:", bool(token))
+          print("Token length:", len(token))
+          print("Token format valid:", bool(re.fullmatch(r"sbp_(oauth_)?[a-f0-9]{40}", token)))
+          PY
+
+          
 
       - name: Deploy AI Function
         env:

@@ -141,6 +141,10 @@ hr{border:0;border-top:1px solid #f3dfcf;margin:14px 0}
 <footer>REAL MISSION DECEMBER 2026</footer>
 
 <script>
+
+const SUPABASE_URL='https://tdkqlmxzjricjraiulmt.supabase.co';
+const SUPABASE_KEY='sb_publishable_vh5Ry7qja3pK5VrnX-6XoA_qTDLLtcG';
+
 let db=null, currentUser=null, currentProfile=null;
 const $=id=>document.getElementById(id);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
@@ -150,16 +154,23 @@ function getEmail(n){return n.trim().toLowerCase()+'@realmission.app'}
 function getPassword(p){return 'RM-DEC-2026-'+p}
 function showSignup(){$('loginForm').classList.add('hidden');$('signupForm').classList.remove('hidden')}
 function showLogin(){$('signupForm').classList.add('hidden');$('loginForm').classList.remove('hidden')}
+
 async function connect(){
- const url=$('projectUrl').value.trim(),key=$('publicKey').value.trim();
- if(!url||!key){$('connectStatus').textContent='กรุณากรอก URL และ Publishable Key';return}
  try{
-  db=window.supabase.createClient(url,key);
-  const {error}=await db.auth.getSession();if(error)throw error;
-  localStorage.setItem('rm_url',url);localStorage.setItem('rm_key',key);
-  $('connectStatus').textContent='เชื่อมต่อ Supabase สำเร็จ 🧡';msg('ระบบพร้อมใช้งาน');
- }catch(e){$('connectStatus').textContent='เชื่อมต่อไม่สำเร็จ: '+e.message}
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {error}=await db.auth.getSession();
+  if(error)throw error;
+  $('connectStatus').textContent='เชื่อมต่อ Supabase สำเร็จ 🧡';
+  msg('ระบบพร้อมใช้งาน');
+  $('connectionCard').classList.add('hidden');
+  $('authCard').classList.remove('hidden');
+ }catch(e){
+  $('connectStatus').textContent='เชื่อมต่อไม่สำเร็จ: '+e.message;
+ }
 }
+
+connect();
+
 async function signup(){
  if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
  const name=$('newName').value.trim().toLowerCase(),pin=$('newPin').value.trim(),line=$('newLine').value.trim();

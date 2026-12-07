@@ -283,7 +283,7 @@ async function loadMemberMissions(){
   วันที่: ${esc(m.mission_date)} ${m.mission_date===today()?`· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`:''}</p>
   ${progressHtml(p)}
   ${isOwner?'<button disabled class="secondary">คลิปของคุณเอง</button>':`<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>`}
-  <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดลิงก์คลิป</a></div>`
+  </div>`
  }));
  $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
 

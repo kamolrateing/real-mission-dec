@@ -310,9 +310,36 @@ const missionCards=await Promise.all((all||[]).map(async m=>{
       : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
         ${hasProof
           ? `<p class="small">✓ ส่งหลักฐานแล้ว · ${proofStatus(myProof.status)} ดูรูปหรือเปลี่ยนรูปได้ในส่วนหลักฐานที่ฉันส่ง</p>`
-          : `<label class="small">เลือกรูปหลักฐานจากมือถือ</label>
-             <input type="file" accept="image/*" id="prooffile-${m.id}">
-             <button class="success" onclick="sendProof('${m.id}')">ส่งรูปหลักฐาน</button>`
+          : `
+<div style="margin-top:14px;padding:14px;background:#fff9f1;border:1px solid #f3dcc5;border-radius:13px">
+  <div style="font-weight:bold;margin-bottom:10px">📸 ส่งรูปหลักฐานภารกิจ</div>
+
+  <input
+    type="file"
+    accept="image/*"
+    id="prooffile-${m.id}"
+    style="display:none"
+    onchange="previewMissionProof('${m.id}',this)"
+  >
+
+  <button
+    type="button"
+    style="background:#f47716;color:white;width:100%"
+    onclick="document.getElementById('prooffile-${m.id}').click()"
+  >📷 เลือกรูปหลักฐาน</button>
+
+  <div
+    id="proofpreview-${m.id}"
+    style="margin-top:12px;text-align:center"
+  ></div>
+
+  <button
+    type="button"
+    style="background:#249b62;color:white;width:100%;margin-top:10px"
+    onclick="sendProof('${m.id}')"
+  >✓ ส่งหลักฐาน</button>
+</div>
+`
         }`
     }
   </div>`;
@@ -336,6 +363,48 @@ async function signedProofUrl(path){
  const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,300);
  if(error)throw error;
  return data.signedUrl
+}
+
+function previewMissionProof(missionId,input){
+  const preview=$('proofpreview-'+missionId);
+  if(!preview)return;
+
+  preview.innerHTML='';
+
+  const file=input.files && input.files[0];
+  if(!file)return;
+
+  if(!file.type.startsWith('image/')){
+    alert('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+    input.value='';
+    return;
+  }
+
+  if(preview.dataset.url){
+    URL.revokeObjectURL(preview.dataset.url);
+  }
+
+  const url=URL.createObjectURL(file);
+  preview.dataset.url=url;
+
+  const img=document.createElement('img');
+  img.src=url;
+  img.alt='ภาพตัวอย่างหลักฐาน';
+  img.style.maxWidth='100%';
+  img.style.maxHeight='260px';
+  img.style.objectFit='contain';
+  img.style.borderRadius='12px';
+  img.style.border='1px solid #ead8c5';
+
+  preview.appendChild(img);
+
+  const caption=document.createElement('div');
+  caption.textContent='✓ เลือกรูปเรียบร้อยแล้ว';
+  caption.style.color='#249b62';
+  caption.style.fontSize='13px';
+  caption.style.marginTop='7px';
+
+  preview.appendChild(caption);
 }
 
 async function sendProof(id){

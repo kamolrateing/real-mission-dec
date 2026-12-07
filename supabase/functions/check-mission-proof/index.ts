@@ -1,4 +1,5 @@
 
+
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -8,12 +9,11 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-function reply(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), {
     status,
     headers: { ...corsHeaders, "Content-Type": "application/json" },
   });
-}
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -21,69 +21,90 @@ Deno.serve(async (req) => {
   }
 
   if (req.method !== "POST") {
-    return reply({ error: "Method not allowed" }, 405);
+    return json({ error: "Method not allowed" }, 405);
   }
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) return reply({ error: "กรุณาเข้าสู่ระบบ" }, 401);
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const openaiKey = Deno.env.get("OPENAI_API_KEY");
 
     if (!openaiKey) {
-      return reply({ error: "ยังไม่ได้ตั้งค่า OPENAI_API_KEY" }, 500);
+      throw new Error("ไม่พบ OPENAI_API_KEY");
+    }
+
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) {
+      return json({ error: "Unauthorized" }, 401);
     }
 
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const { data: userData, error: authError } =
-      await userClient.auth.getUser();
+    const adminClient = createClient(supabaseUrl, serviceKey);
 
-    if (authError || !userData.user) {
-      return reply({ error: "ยืนยันสมาชิกไม่สำเร็จ" }, 401);
+    const {
+      data: { user },
+      error: authError,
+    } = await userClient.auth.getUser();
+
+    if (authError || !user) {
+      return json({ error: "กรุณาเข้าสู่ระบบใหม่" }, 401);
     }
-
-    const memberId = userData.user.id;
-    const admin = createClient(supabaseUrl, serviceKey);
 
     const body = await req.json();
     const proofId = body.proof_id;
 
     if (!proofId) {
-      return reply({ error: "ไม่พบรหัสหลักฐาน" }, 400);
+      return json({ error: "ไม่พบ proof_id" }, 400);
     }
 
-    const { data: proof, error: proofError } = await admin
+    // ผู้ใช้ตรวจได้เฉพาะหลักฐานของตัวเอง
+    const { data: proof, error: proofError } = await adminClient
       .from("mission_proofs")
       .select("id, mission_id, member_id, image_url")
       .eq("id", proofId)
-      .eq("member_id", memberId)
-      .maybeSingle();
+      .eq("member_id", user.id)
+      .single();
 
     if (proofError || !proof) {
-      return reply({ error: "ไม่พบหลักฐานหรือไม่มีสิทธิ์" }, 404);
+      return json({ error: "ไม่พบหลักฐานหรือไม่มีสิทธิ์" }, 404);
     }
 
-    if (!proof.image_url) {
-      return reply({ error: "ไม่พบรูปภาพหลักฐาน" }, 400);
-    }
-
-    const { data: mission, error: missionError } = await admin
+    const { data: mission, error: missionError } = await adminClient
       .from("missions")
       .select("product_name")
       .eq("id", proof.mission_id)
-      .maybeSingle();
+      .single();
 
     if (missionError || !mission) {
-      return reply({ error: "ไม่พบข้อมูลภารกิจ" }, 404);
+      return json({ error: "ไม่พบข้อมูลภารกิจ" }, 404);
     }
 
-    const expectedName = mission.product_name || "";
+    // รองรับ Storage path แบบ Private และ URL เดิม
+    let imageUrl = proof.image_url;
+
+    if (
+      imageUrl &&
+      !/^https?:\/\//i.test(imageUrl)
+    ) {
+      const { data: signed, error: signedError } =
+        await adminClient.storage
+          .from("mission-proofs")
+          .createSignedUrl(imageUrl, 300);
+
+      if (signedError || !signed?.signedUrl) {
+        throw new Error("ไม่สามารถสร้างลิงก์รูปสำหรับตรวจสอบได้");
+      }
+
+      imageUrl = signed.signedUrl;
+    }
+
+    if (!imageUrl) {
+      throw new Error("ไม่พบรูปหลักฐาน");
+    }
 
     const aiResponse = await fetch(
       "https://api.openai.com/v1/responses",
@@ -95,127 +116,127 @@ Deno.serve(async (req) => {
         },
         body: JSON.stringify({
           model: "gpt-4.1-mini",
-          input: [{
-            role: "user",
-            content: [
-              {
-                type: "input_text",
-                text: `
-ตรวจหลักฐาน REAL MISSION
+          input: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "input_text",
+                  text: `
+ตรวจสอบภาพหลักฐานภารกิจของ REAL MISSION
 
-ชื่อสินค้าที่ต้องตรวจ: "${expectedName}"
+ชื่อสินค้าหรือคลิปที่ต้องตรวจ:
+${mission.product_name}
 
-ตรวจภาพว่าตรงกับสินค้าและชื่อที่กำหนดหรือไม่
-ตรวจความชัดเจน ความเกี่ยวข้อง และความผิดปกติ
+พิจารณาว่า:
+1. ภาพเกี่ยวข้องกับสินค้าหรือภารกิจหรือไม่
+2. มีหลักฐานที่อ่านหรือมองเห็นได้หรือไม่
+3. ภาพน่าสงสัยว่าเป็นภาพซ้ำหรือไม่
+4. ให้ค่าความมั่นใจระหว่าง 0 ถึง 1
 
-ห้ามเดา หากไม่แน่ใจให้ส่งแอดมินตรวจ
-ไม่ผ่านเฉพาะกรณีที่เห็นชัดเจนและมั่นใจมาก
-
-ตอบ JSON เท่านั้น:
+ตอบเป็น JSON เท่านั้น:
 {
- "relevant": true,
- "product_match": true,
- "name_match": true,
- "readable": true,
- "duplicate_suspected": false,
- "confidence": 0.95,
- "reason": "เหตุผลภาษาไทย"
+  "product_match": true,
+  "name_match": true,
+  "readable": true,
+  "duplicate_suspected": false,
+  "confidence": 0.95,
+  "reason": "เหตุผลสั้น ๆ"
 }
-`
-              },
-              {
-                type: "input_image",
-                image_url: proof.image_url,
-                detail: "high"
-              }
-            ]
-          }],
-          text: { format: { type: "json_object" } },
-          max_output_tokens: 500
-        })
-      }
+
+ห้ามอนุมัติสมาชิกแทนแอดมิน
+`,
+                },
+                {
+                  type: "input_image",
+                  image_url: imageUrl,
+                },
+              ],
+            },
+          ],
+        }),
+      },
     );
 
     if (!aiResponse.ok) {
-      throw new Error("AI ตรวจไม่สำเร็จ: " + await aiResponse.text());
+      const detail = await aiResponse.text();
+      throw new Error("AI ตรวจสอบไม่สำเร็จ: " + detail);
     }
 
     const aiData = await aiResponse.json();
 
-    const outputText = aiData.output
-      ?.flatMap((item: any) => item.content || [])
-      ?.find((item: any) => item.type === "output_text")
-      ?.text;
+    const outputText =
+      aiData.output
+        ?.flatMap((item: any) => item.content || [])
+        ?.find((item: any) => item.type === "output_text")
+        ?.text;
 
-    if (!outputText) throw new Error("ไม่พบผลตรวจจาก AI");
-
-    const result = JSON.parse(outputText);
-    const confidence = Math.max(
-      0,
-      Math.min(1, Number(result.confidence) || 0)
-    );
-
-    const clearMismatch =
-      result.relevant === false ||
-      result.product_match === false ||
-      result.name_match === false;
-
-    let status = "admin_review";
-
-    if (clearMismatch && confidence >= 0.90) {
-      status = "rejected";
-    } else if (
-      result.relevant === true &&
-      result.product_match === true &&
-      result.name_match === true &&
-      result.readable === true &&
-      result.duplicate_suspected !== true &&
-      confidence >= 0.85
-    ) {
-      status = "ai_passed";
+    if (!outputText) {
+      throw new Error("AI ไม่ส่งผลการตรวจสอบกลับมา");
     }
 
-    const reason = String(
-      result.reason || "ระบบตรวจสอบหลักฐานแล้ว"
-    ).slice(0, 1000);
+    const result = JSON.parse(
+      outputText.replace(/```json|```/g, "").trim()
+    );
 
-    const { error: updateError } = await admin
+    const confidence = Number(result.confidence || 0);
+    const productMatch = result.product_match === true;
+    const nameMatch = result.name_match === true;
+    const readable = result.readable === true;
+    const duplicate = result.duplicate_suspected === true;
+
+    let aiStatus = "admin_review";
+
+    if (
+      productMatch &&
+      nameMatch &&
+      readable &&
+      !duplicate &&
+      confidence >= 0.85
+    ) {
+      aiStatus = "ai_passed";
+    } else if (
+      (!productMatch || !nameMatch) &&
+      confidence >= 0.90
+    ) {
+      aiStatus = "rejected";
+    }
+
+    // AI เปลี่ยนเฉพาะผลตรวจ AI
+    // ไม่เปลี่ยน status การอนุมัติของสมาชิก
+    const { error: updateError } = await adminClient
       .from("mission_proofs")
       .update({
-        ai_status: status,
+        ai_status: aiStatus,
         ai_result: result,
-        ai_reason: reason,
-        ai_product_match: result.product_match === true,
-        ai_name_match: result.name_match === true,
+        ai_reason: result.reason || "",
+        ai_product_match: productMatch,
+        ai_name_match: nameMatch,
         ai_confidence: confidence,
-        ai_checked_at: new Date().toISOString()
+        ai_checked_at: new Date().toISOString(),
       })
       .eq("id", proof.id)
-      .eq("member_id", memberId);
+      .eq("member_id", user.id);
 
     if (updateError) throw updateError;
 
-    const messages: Record<string, string> = {
-      ai_passed: "AI ตรวจผ่านเบื้องต้น รอแอดมินยืนยัน",
-      rejected: "หลักฐานไม่ผ่าน กรุณาส่งภาพใหม่",
-      admin_review: "รอแอดมินตรวจสอบ"
-    };
-
-    return reply({
+    return json({
       success: true,
-      status,
-      reason,
-      message: messages[status],
-      confidence
+      ai_status: aiStatus,
+      confidence,
+      reason: result.reason || "",
+      message: "ตรวจสอบหลักฐานแล้ว รอการพิจารณาจากแอดมิน",
     });
-
   } catch (error) {
     console.error(error);
-    return reply({
-      success: false,
-      error: error instanceof Error
-        ? error.message
-        : "เกิดข้อผิดพลาด"
-    }, 500);
+    return json(
+      {
+        error:
+          error instanceof Error
+            ? error.message
+            : "เกิดข้อผิดพลาดในการตรวจสอบ",
+      },
+      500
+    );
   }
 });

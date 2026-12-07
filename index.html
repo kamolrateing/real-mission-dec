@@ -426,23 +426,82 @@ async function sendProof(id){
  }catch(e){alert('ส่งหลักฐานไม่สำเร็จ: '+e.message)}
 }
 
+
 async function replaceProof(id){
  const file=$('replacefile-'+id)?.files?.[0];
- if(!file){alert('กรุณาเลือกรูปใหม่');return}
- if(!file.type.startsWith('image/')||file.size>10*1024*1024){alert('กรุณาเลือกไฟล์รูปไม่เกิน 10 MB');return}
+
+ if(!file){
+  alert('กรุณาเลือกรูปใหม่');
+  return;
+ }
+
+ if(!file.type.startsWith('image/')||file.size>10*1024*1024){
+  alert('กรุณาเลือกไฟล์รูปไม่เกิน 10 MB');
+  return;
+ }
+
  try{
-  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-  const path=`${missionCacheProof[id].mission_id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  const ext=(file.name.split('.').pop()||'jpg')
+   .toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+
+  const oldProof=missionCacheProof[id];
+
+  if(!oldProof){
+   throw new Error('ไม่พบข้อมูลหลักฐาน กรุณารีเฟรชหน้าเว็บ');
+  }
+
+  const path=`${oldProof.mission_id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+
+  const {error:upError}=await db.storage
+   .from(BUCKET)
+   .upload(path,file,{contentType:file.type,upsert:false});
+
   if(upError)throw upError;
-  const {error}=await db.rpc('rm_v2_member_replace_proof',{p_proof_id:id,p_image_path:path});
-  if(error){await db.storage.from(BUCKET).remove([path]);throw error}
-  const {error:aiError}=await db.functions.invoke('check-mission-proof',{body:{proof_id:id}});
+
+  const {error}=await db.rpc('rm_v2_member_replace_proof',{
+   p_proof_id:id,
+   p_image_path:path
+  });
+
+  if(error){
+   await db.storage.from(BUCKET).remove([path]);
+   throw error;
+  }
+
+  const {data:aiData,error:aiError}=await db.functions.invoke(
+   'check-mission-proof',
+   {body:{proof_id:id}}
+  );
+
   await loadMyProofs();
-  if(aiError)alert('เปลี่ยนรูปแล้ว แต่ AI ตรวจไม่สำเร็จ กรุณาแจ้งแอดมิน');
-  else alert('เปลี่ยนรูปและส่งตรวจแล้ว')
- }catch(e){alert('เปลี่ยนรูปไม่สำเร็จ: '+e.message)}
+
+  if(aiError){
+   let detail=aiError.message||'ไม่ทราบสาเหตุ';
+
+   try{
+    const response=aiError.context;
+    if(response){
+     const body=await response.clone().json();
+     detail=body.error||body.message||JSON.stringify(body);
+    }
+   }catch(e){
+    console.error('อ่านรายละเอียด AI error ไม่สำเร็จ',e);
+   }
+
+   console.error('AI_CHECK_ERROR:',aiError,detail);
+
+   alert('เปลี่ยนรูปแล้ว แต่ AI ตรวจไม่สำเร็จ\nรายละเอียด: '+detail);
+   return;
+  }
+
+  alert('เปลี่ยนรูปและส่งตรวจแล้ว\nผล AI: '+(aiData?.ai_status||'รอตรวจ'));
+
+ }catch(e){
+  console.error(e);
+  alert('เปลี่ยนรูปไม่สำเร็จ: '+e.message);
+ }
 }
+
 
 let missionCacheProof={};
 

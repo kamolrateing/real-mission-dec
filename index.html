@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
@@ -12,148 +10,105 @@
 body{margin:0;background:#fff7ed;color:#431c0b;font-family:Arial,sans-serif}
 header{background:linear-gradient(135deg,#f47716,#ffb34d);color:white;padding:25px 20px;border-radius:0 0 25px 25px}
 h1{margin:0;font-size:26px}header p{margin:7px 0 0}
-main{max-width:650px;margin:20px auto;padding:0 14px}
+main{max-width:760px;margin:20px auto;padding:0 14px}
 .card{background:white;border-radius:18px;padding:18px;margin-bottom:15px;box-shadow:0 5px 20px #9a34120c}
-h2{font-size:19px;margin:0 0 10px}
-h3{font-size:16px;margin:0 0 8px}
+h2{font-size:19px;margin:0 0 10px}h3{font-size:16px;margin:0 0 8px}
 .sub{color:#98715c;font-size:13px}
 input,textarea,select{width:100%;padding:13px;border:1px solid #f3c9a5;border-radius:11px;margin:7px 0;font-size:15px;background:white;color:#431c0b}
 textarea{min-height:75px}
-button{border:0;border-radius:11px;padding:13px;background:#f47716;color:white;font-size:15px;font-weight:bold;margin:5px 3px 5px 0;cursor:pointer}
-.secondary{background:#fff1df;color:#a64b0b}
-.danger{background:#9f3120}
-button:disabled{opacity:.5}
+button{border:0;border-radius:11px;padding:12px 13px;background:#f47716;color:white;font-size:14px;font-weight:bold;margin:5px 3px 5px 0;cursor:pointer}
+.secondary{background:#fff1df;color:#a64b0b}.danger{background:#9f3120}.success{background:#16834b}
+button:disabled{opacity:.45;cursor:not-allowed}
 .status{padding:12px;border-radius:11px;background:#fff1df;color:#8a3b0b;font-size:13px;margin-top:10px;line-height:1.6;white-space:pre-wrap}
 .item{border:1px solid #f3d5bd;border-radius:13px;padding:13px;margin:10px 0}
-.item p{font-size:13px;overflow-wrap:anywhere}
-.pill{display:inline-block;background:#fff1df;color:#9b4b0c;border-radius:20px;padding:4px 9px;font-size:11px}
-.hidden{display:none!important}
-.warning{font-size:12px;color:#8a4b12;background:#fff8e8;padding:10px;border-radius:10px}
+.item p{font-size:13px;overflow-wrap:anywhere;line-height:1.6}
+.pill{display:inline-block;background:#fff1df;color:#9b4b0c;border-radius:20px;padding:4px 9px;font-size:11px;margin:2px}
+.complete{display:inline-block;background:#e4f7eb;color:#14783d;border-radius:20px;padding:5px 9px;font-size:12px;font-weight:bold}
+.hidden{display:none!important}.warning{font-size:12px;color:#8a4b12;background:#fff8e8;padding:10px;border-radius:10px}
 footer{text-align:center;color:#a77b60;font-size:12px;padding:20px}
-a{color:#bd560c;overflow-wrap:anywhere}
-hr{border:0;border-top:1px solid #f3dfcf;margin:14px 0}
+a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;margin:14px 0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.small{font-size:12px;color:#98715c}.rank{font-weight:bold;color:#a64b0b}
+.proofimg{max-width:100%;max-height:220px;border-radius:10px;display:block;margin:8px 0}
+.progress{height:9px;background:#f6e8dc;border-radius:20px;overflow:hidden;margin:7px 0}
+.progress>span{display:block;height:100%;background:#20a45a}
 </style>
 </head>
 <body>
-<header>
-<h1>REAL MISSION 🍊</h1>
-<p>DECEMBER MISSION 2026</p>
-</header>
+<header><h1>REAL MISSION 🍊</h1><p>DECEMBER MISSION 2026</p></header>
 <main>
 <section class="card" id="connectionCard">
-<h2>ตั้งค่าการเชื่อมต่อ</h2>
-<p class="sub">ใช้ Supabase โปรเจกต์เดิมของกลุ่ม</p>
+<h2>ตั้งค่าการเชื่อมต่อ</h2><p class="sub">ใช้ Supabase โปรเจกต์เดิมของกลุ่ม</p>
 <input id="projectUrl" placeholder="Supabase Project URL">
 <input id="publicKey" placeholder="Supabase Publishable Key">
 <button onclick="connect()">เชื่อมต่อระบบ</button>
 <div class="status" id="connectStatus">กำลังตรวจสอบการเชื่อมต่อ</div>
 </section>
-
 <section class="card" id="authCard">
-<div id="loginForm">
-<h2>ยินดีต้อนรับสมาชิก</h2>
-<input id="loginName" placeholder="ชื่อผู้ใช้">
-<input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
-<button onclick="login()">เข้าสู่ระบบ</button>
-<button class="secondary" onclick="showSignup()">สมัครสมาชิกใหม่</button>
-</div>
-<div id="signupForm" class="hidden">
-<h2>สมัครสมาชิก 🍊</h2>
-<input id="newName" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษ">
-<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="ตั้ง PIN 4 หลัก">
+<div id="loginForm"><h2>ยินดีต้อนรับสมาชิก</h2>
+<input id="loginName" placeholder="ชื่อผู้ใช้"><input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
+<button onclick="login()">เข้าสู่ระบบ</button><button class="secondary" onclick="showSignup()">สมัครสมาชิกใหม่</button></div>
+<div id="signupForm" class="hidden"><h2>สมัครสมาชิก 🍊</h2>
+<input id="newName" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษ"><input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="ตั้ง PIN 4 หลัก">
 <input id="newLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
 <p class="warning">กรุณาจดชื่อผู้ใช้และ PIN เก็บไว้ในที่ปลอดภัย ห้ามเปิดเผย PIN ให้ผู้อื่น</p>
-<button onclick="signup()">ยืนยันสมัครสมาชิก</button>
-<button class="secondary" onclick="showLogin()">กลับหน้าเข้าสู่ระบบ</button>
-</div>
+<button onclick="signup()">ยืนยันสมัครสมาชิก</button><button class="secondary" onclick="showLogin()">กลับหน้าเข้าสู่ระบบ</button></div>
 <div class="status" id="authMessage">กรุณาเชื่อมต่อ Supabase ก่อนใช้งาน</div>
 </section>
 
 <section class="card hidden" id="appPanel">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-<h2>ภารกิจของฉัน 🎯</h2>
-<button class="secondary" onclick="logout()">ออกจากระบบ</button>
-</div>
+<div class="row"><h2>ภารกิจของฉัน 🎯</h2><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
 <div class="status" id="memberInfo"></div>
-
-<div class="item">
-<h3>แก้ไขชื่อ LINE</h3>
-<input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
-<button onclick="saveLine()">บันทึกชื่อ LINE</button>
-</div>
+<div class="item"><div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
+<div id="lineDisplay" class="sub"></div><div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div></div>
 
 <div id="memberArea">
-<div class="item">
-<h3>ส่งภารกิจใหม่</h3>
-<input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป">
-<input id="reelUrl" placeholder="วางลิงก์ Facebook Reels">
-<p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน</p>
-<button onclick="submitMission()">ส่งภารกิจ</button>
-</div>
-<div class="item">
-<h3>ภารกิจที่สมาชิกส่งทั้งหมด</h3>
-<p class="sub">กดเปิดคลิปเพื่อบันทึกการกดหนึ่งครั้งต่อสมาชิกต่อคลิป</p>
-<div id="allMissions">กำลังโหลด...</div>
-</div>
-<div class="item">
-<h3>งานที่ฉันส่ง</h3>
-<div id="myMissions">กำลังโหลด...</div>
-</div>
-<div class="item">
-<h3>แจ้งปัญหาลิงก์</h3>
-<select id="issueType">
-<option value="ลิงก์เสีย">ลิงก์เสีย</option>
-<option value="คลิปถูกลบ">คลิปถูกลบ</option>
-<option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option>
-<option value="อื่น ๆ">อื่น ๆ</option>
-</select>
-<textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
-<input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)">
-<button onclick="reportIssue()">ส่งแจ้งปัญหา</button>
-</div>
-<div class="item">
-<h3>ขอลาหยุด</h3>
-<label>วันที่เริ่ม</label><input type="date" id="leaveStart">
-<label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd">
-<textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea>
-<button onclick="requestLeave()">ส่งคำขอลา</button>
-</div>
+<div class="item"><h3>ส่งภารกิจใหม่</h3>
+<input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป"><input id="reelUrl" placeholder="วางลิงก์ Facebook Reels">
+<p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p><button onclick="submitMission()">ส่งภารกิจ</button></div>
+
+<div class="item"><h3>ภารกิจประจำวันของสมาชิก</h3>
+<p class="sub">กดเปิดคลิปเพื่อบันทึกการกดได้หนึ่งครั้งต่อสมาชิกต่อคลิป · ไม่สามารถกดคลิปของตัวเอง</p>
+<div id="allMissions">กำลังโหลด...</div></div>
+
+<div class="item"><h3>งานที่ฉันส่ง</h3><div id="myMissions">กำลังโหลด...</div></div>
+<div class="item"><h3>หลักฐานที่ฉันส่ง</h3><div id="myProofs">กำลังโหลด...</div></div>
+
+<div class="item"><h3>แจ้งปัญหาลิงก์</h3>
+<select id="issueType"><option value="ลิงก์เสีย">ลิงก์เสีย</option><option value="คลิปถูกลบ">คลิปถูกลบ</option><option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option><option value="อื่น ๆ">อื่น ๆ</option></select>
+<textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea><input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)"><button onclick="reportIssue()">ส่งแจ้งปัญหา</button></div>
+
+<div class="item"><h3>ขอลาหยุด</h3><label>วันที่เริ่ม</label><input type="date" id="leaveStart"><label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd"><textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea><button onclick="requestLeave()">ส่งคำขอลา</button></div>
 </div>
 
-<div id="adminArea" class="hidden">
-<hr>
-<h2>แผงควบคุมแอดมิน 🛠️</h2>
-<div class="item">
-<h3>รายการภารกิจทั้งหมด</h3>
-<div id="adminMissions">กำลังโหลด...</div>
-</div>
-<div class="item">
-<h3>คำขอลาหยุด</h3>
-<div id="adminLeaves">กำลังโหลด...</div>
-</div>
-<div class="item">
-<h3>รายงานปัญหา</h3>
-<div id="adminIssues">กำลังโหลด...</div>
-</div>
+<div id="adminArea" class="hidden"><hr><h2>แผงควบคุมแอดมิน 🛠️</h2>
+<div class="item"><h3>รายการภารกิจและหลักฐานทั้งหมด</h3><div id="adminMissions">กำลังโหลด...</div></div>
+<div class="item"><h3>คำขอลาหยุด</h3><div id="adminLeaves">กำลังโหลด...</div></div>
+<div class="item"><h3>รายงานปัญหา</h3><div id="adminIssues">กำลังโหลด...</div></div>
 </div>
 </section>
-</main>
-<footer>REAL MISSION DECEMBER 2026</footer>
-
+</main><footer>REAL MISSION DECEMBER 2026</footer>
 <script>
-
 const SUPABASE_URL='https://tdkqlmxzjricjraiulmt.supabase.co';
 const SUPABASE_KEY='sb_publishable_vh5Ry7qja3pK5VrnX-6XoA_qTDLLtcG';
-
-let db=null, currentUser=null, currentProfile=null;
+const BUCKET='mission-proofs';
+let db=null,currentUser=null,currentProfile=null,profileMap={},missionCache={};
 const $=id=>document.getElementById(id);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusText=s=>({submitted:'ส่งแล้ว',waiting_proof:'รอหลักฐาน',ready_review:'รอตรวจ',approved:'อนุมัติแล้ว',returned:'ส่งกลับแก้ไข'})[s]||s||'-';
+const proofStatus=s=>({pending:'รอตรวจ',approved:'อนุมัติแล้ว',returned:'ส่งกลับแก้ไข'})[s]||s||'รอตรวจ';
+
 function msg(t){$('authMessage').textContent=t}
 function getEmail(n){return n.trim().toLowerCase()+'@realmission.app'}
 function getPassword(p){return 'RM-DEC-2026-'+p}
 function showSignup(){$('loginForm').classList.add('hidden');$('signupForm').classList.remove('hidden')}
 function showLogin(){$('signupForm').classList.add('hidden');$('loginForm').classList.remove('hidden')}
+function toggleLineEdit(show){
+ const open=show===undefined?$('lineEditArea').classList.contains('hidden'):show;
+ $('lineEditArea').classList.toggle('hidden',!open);
+ if(open)$('editLine').value=currentProfile?.line_name||''
+}
 
 async function connect(){
  try{
@@ -165,143 +120,245 @@ async function connect(){
   $('connectionCard').classList.add('hidden');
   $('authCard').classList.remove('hidden');
  }catch(e){
-  $('connectStatus').textContent='เชื่อมต่อไม่สำเร็จ: '+e.message;
+  $('connectStatus').textContent='เชื่อมต่อไม่สำเร็จ: '+e.message
  }
 }
-
 connect();
 
 async function signup(){
  if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
- const name=$('newName').value.trim().toLowerCase(),pin=$('newPin').value.trim(),line=$('newLine').value.trim();
+ const name=$('newName').value.trim().toLowerCase();
+ const pin=$('newPin').value.trim();
+ const line=$('newLine').value.trim();
  if(!/^[a-z0-9._-]{3,30}$/.test(name)){msg('ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษ ตัวเลข หรือ . _ - จำนวน 3-30 ตัว');return}
  if(!/^\d{4}$/.test(pin)){msg('กรุณาตั้ง PIN 4 หลัก');return}
  if(!line){msg('กรุณากรอกชื่อ LINE');return}
  msg('กำลังสมัครสมาชิก...');
  try{
-  const {data,error}=await db.auth.signUp({email:getEmail(name),password:getPassword(pin),options:{data:{display_name:name,line_name:line}}});
+  const {data,error}=await db.auth.signUp({
+   email:getEmail(name),
+   password:getPassword(pin),
+   options:{data:{display_name:name,line_name:line}}
+  });
   if(error)throw error;
-  if(data.user){msg('สมัครสมาชิกสำเร็จ 🎉 กลับไปเข้าสู่ระบบได้เลย');showLogin()}
+  if(data.user){
+   msg(data.session?'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ':'สมัครแล้ว หากระบบเปิดยืนยันอีเมล กรุณาทำตามขั้นตอนของ Supabase');
+   showLogin()
+  }
  }catch(e){msg('สมัครไม่สำเร็จ: '+e.message)}
 }
+
+async function loadProfile(user){
+ const {data:p,error}=await db.from('profiles')
+  .select('id,display_name,line_name,role')
+  .eq('id',user.id).single();
+ if(error)throw new Error('อ่านโปรไฟล์ไม่สำเร็จ: '+error.message);
+ currentProfile=p;
+ return p;
+}
+
+async function enterApp(){
+ $('authCard').classList.add('hidden');
+ $('connectionCard').classList.add('hidden');
+ $('appPanel').classList.remove('hidden');
+ $('memberInfo').textContent='ชื่อผู้ใช้: '+(currentProfile.display_name||'-')+
+  '\nชื่อ LINE: '+(currentProfile.line_name||'-')+
+  '\nสิทธิ์: '+currentProfile.role;
+ $('lineDisplay').textContent=currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ LINE';
+ $('memberArea').classList.remove('hidden');
+ if(currentProfile.role==='admin')$('adminArea').classList.remove('hidden');
+ else $('adminArea').classList.add('hidden');
+ if(!currentProfile.line_name)toggleLineEdit(true);
+ await refreshAll();
+}
+
 async function login(){
  if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
- const name=$('loginName').value.trim().toLowerCase(),pin=$('loginPin').value.trim();
+ const name=$('loginName').value.trim().toLowerCase();
+ const pin=$('loginPin').value.trim();
  if(!name||!/^\d{4}$/.test(pin)){msg('กรุณากรอกชื่อผู้ใช้และ PIN 4 หลัก');return}
  msg('กำลังเข้าสู่ระบบ...');
  try{
-  const {data,error}=await db.auth.signInWithPassword({email:getEmail(name),password:getPassword(pin)});
+  const {data,error}=await db.auth.signInWithPassword({
+   email:getEmail(name),password:getPassword(pin)
+  });
   if(error)throw error;
   currentUser=data.user;
-  const {data:p,error:pe}=await db.from('profiles').select('display_name,line_name,role').eq('id',currentUser.id).single();
-  if(pe)throw pe;
-  currentProfile=p;
-  $('authCard').classList.add('hidden');$('connectionCard').classList.add('hidden');$('appPanel').classList.remove('hidden');
-  $('memberInfo').textContent='ชื่อผู้ใช้: '+p.display_name+'\nชื่อ LINE: '+(p.line_name||'-')+'\nสิทธิ์: '+p.role;
-  $('editLine').value=p.line_name||'';
-  if(p.role==='admin'){$('adminArea').classList.remove('hidden');$('memberArea').classList.remove('hidden');}
-  await refreshAll();
+  await loadProfile(currentUser);
+  await enterApp()
  }catch(e){msg('เข้าสู่ระบบไม่สำเร็จ: '+e.message)}
 }
+
 async function logout(){
  if(db)await db.auth.signOut();
  currentUser=null;currentProfile=null;
- $('appPanel').classList.add('hidden');$('authCard').classList.remove('hidden');$('connectionCard').classList.remove('hidden');showLogin();msg('ออกจากระบบแล้ว');
+ $('appPanel').classList.add('hidden');
+ $('authCard').classList.remove('hidden');
+ $('connectionCard').classList.remove('hidden');
+ showLogin();
+ msg('ออกจากระบบแล้ว')
 }
+
 async function saveLine(){
- const line=$('editLine').value.trim();if(!line){alert('กรุณากรอกชื่อ LINE');return}
+ const line=$('editLine').value.trim();
+ if(!line){alert('กรุณากรอกชื่อ LINE');return}
  try{
   const {error}=await db.from('profiles').update({line_name:line}).eq('id',currentUser.id);
   if(error)throw error;
   currentProfile.line_name=line;
   await db.auth.updateUser({data:{line_name:line}});
-  $('memberInfo').textContent='ชื่อผู้ใช้: '+currentProfile.display_name+'\nชื่อ LINE: '+line+'\nสิทธิ์: '+currentProfile.role;
-  alert('บันทึกชื่อ LINE แล้ว');
- }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message+' (อาจต้องตั้งสิทธิ์ UPDATE ใน profiles)')}
+  $('lineDisplay').textContent=line;
+  $('memberInfo').textContent='ชื่อผู้ใช้: '+currentProfile.display_name+
+   '\nชื่อ LINE: '+line+'\nสิทธิ์: '+currentProfile.role;
+  toggleLineEdit(false);
+  alert('บันทึกชื่อ LINE แล้ว')
+ }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
 }
-async function submitMission(){
+
+async function getProfiles(){
+ const {data,error}=await db.from('profiles').select('id,display_name,line_name,role');
+ if(error)throw error;
+ profileMap={};
+ (data||[]).forEach(p=>profileMap[p.id]=p);
+ return data||[];
+}
+ async function submitMission(){
  const product=$('productName').value.trim(),url=$('reelUrl').value.trim();
  if(!product||!url){alert('กรุณากรอกชื่อคลิปและลิงก์');return}
  if(!/^https?:\/\/\S+/i.test(url)){alert('ลิงก์ไม่ถูกต้อง');return}
  try{
   const {count,error:ce}=await db.from('missions').select('*',{count:'exact',head:true}).eq('owner_id',currentUser.id).eq('mission_date',today());
-  if(ce)throw ce;if(count>=3){alert('วันนี้ส่งครบ 3 คลิปแล้วค่ะ');return}
+  if(ce)throw ce;
+  if(count>=3){alert('วันนี้ส่งครบ 3 คลิปแล้วค่ะ');return}
   const {error}=await db.from('missions').insert({owner_id:currentUser.id,product_name:product,reel_url:url,mission_date:today()});
   if(error)throw error;
-  $('productName').value='';$('reelUrl').value='';alert('ส่งภารกิจสำเร็จ 🧡');await refreshAll();
+  $('productName').value='';$('reelUrl').value='';
+  alert('ส่งภารกิจสำเร็จ 🧡');await refreshAll()
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
 }
-async function recordClick(m){
- if(m.owner_id===currentUser.id){window.open(m.reel_url,'_blank');return}
+
+async function recordClick(id){
+ const m=missionCache[id];if(!m)return;
+ if(m.owner_id===currentUser.id){alert('ไม่สามารถกดคลิปของตัวเองได้');return}
  try{
   const {error}=await db.from('mission_clicks').insert({mission_id:m.id,member_id:currentUser.id});
-  if(error && !String(error.message).toLowerCase().includes('duplicate'))throw error;
-  window.open(m.reel_url,'_blank');
-  await refreshAll();
+  if(error&&!String(error.message).toLowerCase().includes('duplicate')&&!String(error.code||'').includes('23505'))throw error;
+  window.open(m.reel_url,'_blank','noopener');await refreshAll()
  }catch(e){alert('บันทึกคลิกไม่สำเร็จ: '+e.message)}
 }
-function statusText(s){return ({submitted:'ส่งแล้ว',waiting_proof:'รอหลักฐาน',ready_review:'รอตรวจ',approved:'อนุมัติแล้ว',returned:'ส่งกลับแก้ไข'})[s]||s}
-async function refreshAll(){
- await loadMemberMissions();
- if(currentProfile.role==='admin'){await loadAdmin()}
+
+async function getProgress(m){
+ const {data,error}=await db.rpc('rm_v2_mission_progress',{p_mission_id:m.id});
+ if(error)return null;
+ return Array.isArray(data)?data[0]:data
 }
+
+function progressHtml(p){
+ if(!p)return '<p class="small">ความคืบหน้า: รอติดตั้งระบบคำนวณ</p>';
+ const total=Number(p.eligible_count||0),done=Number(p.approved_count||0);
+ const pct=total?Math.min(100,done/total*100):0;
+ return `<p class="small">อนุมัติแล้ว ${done}/${total} คน · คลิก ${Number(p.click_count||0)} ครั้ง</p>
+ <div class="progress"><span style="width:${pct}%"></span></div>
+ ${total>0&&done>=total?'<span class="complete">✓ ครบจำนวนแล้ว</span>':''}`
+}
+
 async function loadMemberMissions(){
- const {data:all,error}=await db.from('missions').select('*').order('created_at',{ascending:false}).limit(100);
+ const {data:all,error}=await db.from('missions').select('*').order('created_at',{ascending:true}).limit(200);
  if(error){$('allMissions').textContent=error.message;return}
- const {data:mine}=await db.from('missions').select('*').eq('owner_id',currentUser.id).order('created_at',{ascending:false});
- const ids=(all||[]).map(x=>x.id);
- let clicks={};
- if(ids.length){const {data:c}=await db.from('mission_clicks').select('mission_id').in('mission_id',ids);(c||[]).forEach(x=>clicks[x.mission_id]=(clicks[x.mission_id]||0)+1)}
- $('allMissions').innerHTML=(all||[]).map(m=>`<div class="item"><b>${esc(m.product_name)}</b> <span class="pill">${statusText(m.status)}</span><p>เจ้าของ: ${esc(m.owner_id.slice(0,8))} · กดแล้ว ${clicks[m.id]||0} คน</p><button onclick="recordClick(${JSON.stringify(m).replace(/"/g,'&quot;')})">เปิดคลิปและบันทึกคลิก</button></div>`).join('')||'ยังไม่มีภารกิจ';
- $('myMissions').innerHTML=(mine||[]).map(m=>`<div class="item"><b>${esc(m.product_name)}</b><p>สถานะ: ${statusText(m.status)}</p><p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p><p>หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p><input id="proof-${m.id}" placeholder="วางลิงก์รูปหลักฐาน"><button onclick="sendProof('${m.id}')">ส่งหลักฐาน</button></div>`).join('')||'คุณยังไม่ได้ส่งภารกิจ';
+ const {data:mine,error:mineError}=await db.from('missions').select('*').eq('owner_id',currentUser.id).order('created_at',{ascending:false});
+ if(mineError)throw mineError;
+ await getProfiles();missionCache={};
+ (all||[]).forEach(m=>missionCache[m.id]=m);
+ const daily=(all||[]).filter(m=>m.mission_date===today());
+ const owners=[...new Map(daily.map(m=>[m.owner_id,m])).values()].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+ const ownerRanks={};owners.forEach((m,i)=>ownerRanks[m.owner_id]=i+1);
+ const clipRanks={};
+ daily.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach((m,i)=>clipRanks[m.id]=i+1);
+
+ const missionCards=await Promise.all((all||[]).map(async m=>{
+  const owner=profileMap[m.owner_id]||{},p=await getProgress(m);
+  const isOwner=m.owner_id===currentUser.id;
+  return `<div class="item"><b>${esc(m.product_name)}</b> <span class="pill">${statusText(m.status)}</span>
+  <p>เจ้าของ: ${esc(owner.display_name||'สมาชิก')} · LINE: ${esc(owner.line_name||'-')}<br>
+  วันที่: ${esc(m.mission_date)} ${m.mission_date===today()?`· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`:''}</p>
+  ${progressHtml(p)}
+  ${isOwner?'<button disabled class="secondary">คลิปของคุณเอง</button>':`<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>`}
+  <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดลิงก์คลิป</a></div>`
+ }));
+ $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
+
+ const mineCards=await Promise.all((mine||[]).map(async m=>{
+  const {data:proofs}=await db.from('mission_proofs').select('id,status,ai_status,created_at').eq('mission_id',m.id).order('created_at',{ascending:false});
+  return `<div class="item"><b>${esc(m.product_name)}</b>
+  <p>สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p>
+  <p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p>
+  <p class="small">หลักฐานที่สมาชิกส่ง: ${(proofs||[]).length} รายการ</p></div>`
+ }));
+ $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ'
+}
+
+async function signedProofUrl(path){
+ if(/^https?:\/\//i.test(path))return path;
+ const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,300);
+ if(error)throw error;
+ return data.signedUrl
 }
 
 async function sendProof(id){
- const url=$('proof-'+id).value.trim();
-
- if(!/^https?:\/\/\S+/i.test(url)){
-  alert('กรุณาวางลิงก์รูปหลักฐาน');
-  return;
- }
-
+ const file=$('prooffile-'+id)?.files?.[0];
+ if(!file){alert('กรุณาเลือกรูปหลักฐานจากมือถือหรืออุปกรณ์');return}
+ if(!file.type.startsWith('image/')){alert('กรุณาเลือกไฟล์รูปภาพ');return}
+ if(file.size>10*1024*1024){alert('รูปต้องมีขนาดไม่เกิน 10 MB');return}
  try{
-  const {data:proof,error}=await db
-   .from('mission_proofs')
-   .insert({
-    mission_id:id,
-    member_id:currentUser.id,
-    image_url:url
-   })
-   .select('id')
-   .single();
-
-  if(error)throw error;
-
-  const {error:ue}=await db
-   .from('missions')
-   .update({status:'ready_review'})
-   .eq('id',id);
-
-  if(ue)throw ue;
-
-  const {error:aiError}=await db.functions.invoke(
-   'check-mission-proof',
-   {body:{proof_id:proof.id}}
-  );
-
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=`${id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(upError)throw upError;
+  const {data:proof,error}=await db.from('mission_proofs').insert({mission_id:id,member_id:currentUser.id,image_url:path,status:'pending'}).select('id').single();
+  if(error){await db.storage.from(BUCKET).remove([path]);throw error}
+  const {error:aiError}=await db.functions.invoke('check-mission-proof',{body:{proof_id:proof.id}});
   await refreshAll();
+  if(aiError){alert('อัปโหลดหลักฐานแล้ว แต่ AI ตรวจไม่สำเร็จ กรุณาแจ้งแอดมิน');console.error(aiError);return}
+  alert('ส่งหลักฐานเรียบร้อยแล้ว ระบบ AI ตรวจเบื้องต้นแล้ว และรอแอดมินอนุมัติ')
+ }catch(e){alert('ส่งหลักฐานไม่สำเร็จ: '+e.message)}
+}
 
-  if(aiError){
-   alert('ส่งหลักฐานแล้ว แต่ AI ตรวจไม่สำเร็จ กรุณาแจ้งแอดมิน');
-   console.error(aiError);
-   return;
-  }
+async function replaceProof(id){
+ const file=$('replacefile-'+id)?.files?.[0];
+ if(!file){alert('กรุณาเลือกรูปใหม่');return}
+ if(!file.type.startsWith('image/')||file.size>10*1024*1024){alert('กรุณาเลือกไฟล์รูปไม่เกิน 10 MB');return}
+ try{
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=`${missionCacheProof[id].mission_id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(upError)throw upError;
+  const {error}=await db.rpc('rm_v2_member_replace_proof',{p_proof_id:id,p_image_path:path});
+  if(error){await db.storage.from(BUCKET).remove([path]);throw error}
+  const {error:aiError}=await db.functions.invoke('check-mission-proof',{body:{proof_id:id}});
+  await loadMyProofs();
+  if(aiError)alert('เปลี่ยนรูปแล้ว แต่ AI ตรวจไม่สำเร็จ กรุณาแจ้งแอดมิน');
+  else alert('เปลี่ยนรูปและส่งตรวจแล้ว')
+ }catch(e){alert('เปลี่ยนรูปไม่สำเร็จ: '+e.message)}
+}
 
-  alert('ส่งหลักฐานเรียบร้อยแล้ว ระบบ AI กำลังตรวจสอบ');
+let missionCacheProof={};
 
- }catch(e){
-  alert('ส่งหลักฐานไม่สำเร็จ: '+e.message);
- }
+async function loadMyProofs(){
+ const {data,error}=await db.from('mission_proofs').select('*').eq('member_id',currentUser.id).order('created_at',{ascending:false});
+ if(error){$('myProofs').textContent=error.message;return}
+ missionCacheProof={};
+ const cards=await Promise.all((data||[]).map(async p=>{
+  missionCacheProof[p.id]=p;
+  const m=missionCache[p.mission_id]||{};
+  let url='';try{url=await signedProofUrl(p.image_url)}catch(e){}
+  return `<div class="item"><b>${esc(m.product_name||'ภารกิจ')}</b> <span class="pill">${proofStatus(p.status)}</span>
+  <p>ผล AI: ${esc(p.ai_status||'รอตรวจ')} · ${esc(p.ai_reason||'')}</p>
+  ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
+  <label class="small">เปลี่ยนรูปหลักฐาน</label>
+  <input type="file" accept="image/*" id="replacefile-${p.id}">
+  <button class="secondary" onclick="replaceProof('${p.id}')">อัปโหลดรูปใหม่</button></div>`
+ }));
+ $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน'
 }
 
 async function reportIssue(){
@@ -309,49 +366,112 @@ async function reportIssue(){
  if(!mission){alert('กรุณากรอกรหัสภารกิจ');return}
  try{
   const {error}=await db.from('mission_issues').insert({mission_id:mission,reporter_id:currentUser.id,issue_type:type,details});
-  if(error)throw error;alert('ส่งรายงานแล้ว');$('issueDetails').value='';
+  if(error)throw error;
+  alert('ส่งรายงานแล้ว');$('issueDetails').value=''
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
 }
+
 async function requestLeave(){
  const start=$('leaveStart').value,end=$('leaveEnd').value,reason=$('leaveReason').value.trim();
  if(!start||!end||end<start){alert('กรุณาเลือกวันที่ให้ถูกต้อง');return}
  try{
   const {error}=await db.from('leave_requests').insert({member_id:currentUser.id,start_date:start,end_date:end,reason});
-  if(error)throw error;alert('ส่งคำขอลาแล้ว');
+  if(error)throw error;
+  alert('ส่งคำขอลาแล้ว')
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
 }
+
+async function adminSetProof(id,status){
+ try{
+  const {error}=await db.rpc('rm_v2_admin_set_proof_status',{p_proof_id:id,p_status:status});
+  if(error)throw error;
+  alert('อัปเดตสถานะหลักฐานแล้ว');await loadAdmin()
+ }catch(e){alert('อัปเดตหลักฐานไม่สำเร็จ: '+e.message)}
+}
+
+async function adminSetMission(id,status){
+ try{
+  const {error}=await db.rpc('rm_v2_admin_set_mission_status',{
+   p_mission_id:id,p_status:status,p_admin_note:$('note-'+id).value.trim()||null
+  });
+  if(error)throw error;
+  alert('อัปเดตสถานะคลิปแล้ว');await loadAdmin()
+ }catch(e){alert('อัปเดตคลิปไม่สำเร็จ: '+e.message)}
+}
+
+async function leaveStatus(id,status){
+ try{
+  const {error}=await db.from('leave_requests').update({status}).eq('id',id);
+  if(error)throw error;
+  await loadAdmin()
+ }catch(e){alert('อัปเดตคำขอลาไม่สำเร็จ: '+e.message)}
+}
+
 async function loadAdmin(){
  const {data:missions,error}=await db.from('missions').select('*').order('created_at',{ascending:false}).limit(200);
  if(error){$('adminMissions').textContent=error.message;return}
- let html='';
+ await getProfiles();let html='';
  for(const m of (missions||[])){
-  const {count}=await db.from('mission_clicks').select('*',{count:'exact',head:true}).eq('mission_id',m.id);
+  const owner=profileMap[m.owner_id]||{};
   const {data:proofs}=await db.from('mission_proofs').select('*').eq('mission_id',m.id).order('created_at',{ascending:false});
-  html+=`<div class="item"><b>${esc(m.product_name)}</b><p>เจ้าของ: ${esc(m.owner_id)}<br><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>คลิก: ${count||0} ครั้ง<br>สถานะ: ${statusText(m.status)}</p>`;
-  if(proofs?.length)html+=proofs.map(p=>`<p><a href="${esc(p.image_url)}" target="_blank" rel="noopener">เปิดหลักฐาน</a></p>`).join('');
-  html+=`<input id="note-${m.id}" placeholder="หมายเหตุถึงสมาชิก" value="${esc(m.admin_note||'')}"><button onclick="adminStatus('${m.id}','approved')">อนุมัติ</button><button class="secondary" onclick="adminStatus('${m.id}','returned')">ส่งกลับแก้ไข</button></div>`;
+  html+=`<div class="item"><b>${esc(m.product_name)}</b>
+  <p>เจ้าของ: ${esc(owner.display_name||m.owner_id)} · LINE: ${esc(owner.line_name||'-')}<br>
+  <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>สถานะคลิป: ${statusText(m.status)}</p>
+  <input id="note-${m.id}" placeholder="หมายเหตุถึงสมาชิก" value="${esc(m.admin_note||'')}">
+  <button onclick="adminSetMission('${m.id}','approved')">อนุมัติคลิปเจ้าของ</button>
+  <button class="secondary" onclick="adminSetMission('${m.id}','returned')">ส่งคลิปกลับแก้ไข</button>`;
+  for(const p of (proofs||[])){
+   let image='';try{image=await signedProofUrl(p.image_url)}catch(e){}
+   const member=profileMap[p.member_id]||{};
+   html+=`<div class="item"><b>หลักฐานจาก ${esc(member.display_name||p.member_id)}</b>
+   <p>LINE: ${esc(member.line_name||'-')} · สถานะ: ${proofStatus(p.status)}<br>
+   AI: ${esc(p.ai_status||'-')} · ${esc(p.ai_reason||'')}</p>
+   ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="proofimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`:'<p>ไม่สามารถเปิดรูปได้</p>'}
+   <button class="success" onclick="adminSetProof('${p.id}','approved')">อนุมัติหลักฐาน</button>
+   <button class="secondary" onclick="adminSetProof('${p.id}','returned')">ส่งหลักฐานกลับแก้ไข</button></div>`
+  }
+  html+='</div>'
  }
  $('adminMissions').innerHTML=html||'ยังไม่มีภารกิจ';
- const {data:leaves}=await db.from('leave_requests').select('*').order('created_at',{ascending:false});
- $('adminLeaves').innerHTML=(leaves||[]).map(l=>`<div class="item">สมาชิก ${esc(l.member_id)}<p>${esc(l.start_date)} ถึง ${esc(l.end_date)} · ${esc(l.reason||'')}</p><button onclick="leaveStatus('${l.id}','approved')">อนุมัติลา</button><button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button></div>`).join('')||'ไม่มีคำขอ';
- const {data:issues}=await db.from('mission_issues').select('*').order('created_at',{ascending:false});
- $('adminIssues').innerHTML=(issues||[]).map(i=>`<div class="item">${esc(i.issue_type)}<p>${esc(i.details||'-')}<br>ภารกิจ: ${esc(i.mission_id)}</p></div>`).join('')||'ไม่มีรายงาน';
+
+ const {data:leaves,error:le}=await db.from('leave_requests').select('*').order('created_at',{ascending:false});
+ if(le){$('adminLeaves').textContent=le.message}
+ else $('adminLeaves').innerHTML=(leaves||[]).map(l=>{
+  const p=profileMap[l.member_id]||{};
+  return `<div class="item">สมาชิก ${esc(p.display_name||l.member_id)} · LINE ${esc(p.line_name||'-')}
+  <p>${esc(l.start_date)} ถึง ${esc(l.end_date)} · ${esc(l.reason||'')}<br>สถานะ: ${esc(l.status)}</p>
+  <button onclick="leaveStatus('${l.id}','approved')">อนุมัติลา</button>
+  <button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button></div>`
+ }).join('')||'ไม่มีคำขอ';
+
+ const {data:issues,error:ie}=await db.from('mission_issues').select('*').order('created_at',{ascending:false});
+ if(ie){$('adminIssues').textContent=ie.message}
+ else $('adminIssues').innerHTML=(issues||[]).map(i=>
+  `<div class="item">${esc(i.issue_type)}<p>${esc(i.details||'-')}<br>ภารกิจ: ${esc(i.mission_id)}<br>ผู้แจ้ง: ${esc(profileMap[i.reporter_id]?.display_name||i.reporter_id)}</p></div>`
+ ).join('')||'ไม่มีรายงาน'
 }
-async function adminStatus(id,status){
- try{
-  const {error}=await db.from('missions').update({status,admin_note:$('note-'+id).value.trim(),updated_at:new Date().toISOString()}).eq('id',id);
-  if(error)throw error;alert('อัปเดตสถานะแล้ว');await refreshAll();
- }catch(e){alert('อัปเดตไม่สำเร็จ: '+e.message)}
+
+async function refreshAll(){
+ await loadMemberMissions();
+ await loadMyProofs();
+ if(currentProfile.role==='admin')await loadAdmin()
 }
-async function leaveStatus(id,status){
- try{const {error}=await db.from('leave_requests').update({status}).eq('id',id);if(error)throw error;await loadAdmin()}
- catch(e){alert('อัปเดตไม่สำเร็จ: '+e.message)}
-}
+
+let lastThailandDay=today();
+setInterval(async()=>{
+ if(!currentUser)return;
+ const day=today();
+ if(day!==lastThailandDay){
+  lastThailandDay=day;
+  try{await refreshAll()}catch(e){console.error('Daily refresh failed',e)}
+ }
+},60000);
+
 window.addEventListener('load',async()=>{
- const url=localStorage.getItem('rm_url'),key=localStorage.getItem('rm_key');
- if(url&&key){$('projectUrl').value=url;$('publicKey').value=key;await connect();
-  const {data}=await db.auth.getSession();
-  if(data?.session){currentUser=data.session.user;const {data:p}=await db.from('profiles').select('display_name,line_name,role').eq('id',currentUser.id).single();if(p){currentProfile=p;$('authCard').classList.add('hidden');$('connectionCard').classList.add('hidden');$('appPanel').classList.remove('hidden');$('memberInfo').textContent='ชื่อผู้ใช้: '+p.display_name+'\nชื่อ LINE: '+(p.line_name||'-')+'\nสิทธิ์: '+p.role;$('editLine').value=p.line_name||'';if(p.role==='admin')$('adminArea').classList.remove('hidden');await refreshAll()}}
+ const {data:{session}}=await db.auth.getSession();
+ if(session){
+  try{currentUser=session.user;await loadProfile(currentUser);await enterApp()}
+  catch(e){console.error(e);msg(e.message)}
  }
 });
 </script>

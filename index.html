@@ -506,6 +506,7 @@ async function replaceProof(id){
 let missionCacheProof={};
 
 
+
 async function loadMyProofs(){
  const {data,error}=await db
   .from('mission_proofs')
@@ -518,44 +519,58 @@ async function loadMyProofs(){
   return;
  }
 
+ // ล้างข้อมูลหลักฐานเดิมในหน่วยความจำ
  missionCacheProof={};
 
  // เลือกเฉพาะหลักฐานล่าสุดของแต่ละภารกิจ
- const latestProofs=[];
- const seenMissions=new Set();
+ const latestByMission=new Map();
 
  for(const p of (data||[])){
-  if(seenMissions.has(p.mission_id)) continue;
-
-  seenMissions.add(p.mission_id);
-  latestProofs.push(p);
-  missionCacheProof[p.id]=p;
+  if(!latestByMission.has(p.mission_id)){
+   latestByMission.set(p.mission_id,p);
+   missionCacheProof[p.id]=p;
+  }
  }
 
- const cards=await Promise.all(latestProofs.map(async p=>{
-  const m=missionCache[p.mission_id]||{};
-  let url='';
+ const latestProofs=Array.from(latestByMission.values());
 
-  try{
-   url=await signedProofUrl(p.image_url);
-  }catch(e){
-   console.error('โหลดรูปหลักฐานไม่สำเร็จ',e);
-  }
+ // สร้างรายการแสดงผลใหม่
+ const cards=await Promise.all(
+  latestProofs.map(async p=>{
+   const m=missionCache[p.mission_id]||{};
+   let url='';
 
-  return `<div class="item">
-   <b>${esc(m.product_name||'ภารกิจ')}</b>
-   <span class="pill">${proofStatus(p.status)}</span>
-   <p>ผล AI: ${esc(p.ai_status||'รอตรวจ')} · ${esc(p.ai_reason||'')}</p>
-   ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
-   <label class="small">เปลี่ยนรูปหลักฐาน</label>
-   <input type="file" accept="image/*" id="replacefile-${p.id}">
-   <button class="secondary" onclick="replaceProof('${p.id}')">อัปโหลดรูปใหม่</button>
-  </div>`;
- }));
+   try{
+    url=await signedProofUrl(p.image_url);
+   }catch(e){
+    console.error('โหลดรูปหลักฐานไม่สำเร็จ:',e);
+   }
 
- $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
+   return `<div class="item">
+    <b>${esc(m.product_name||'ภารกิจ')}</b>
+    <span class="pill">${proofStatus(p.status)}</span>
+
+    <p>ผล AI: ${esc(p.ai_status||'รอตรวจ')} · ${esc(p.ai_reason||'')}</p>
+
+    ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
+
+    <label class="small">เปลี่ยนรูปหลักฐาน</label>
+    <input type="file"
+     accept="image/*"
+     id="replacefile-${p.id}">
+
+    <button class="secondary"
+     onclick="replaceProof('${p.id}')">
+     อัปโหลดรูปใหม่
+    </button>
+   </div>`;
+  })
+ );
+
+ // เขียนรายการใหม่ลงกล่องเพียงครั้งเดียว
+ $('myProofs').innerHTML=
+  cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
 }
-
 
 async function reportIssue(){
  const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();

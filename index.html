@@ -505,23 +505,57 @@ async function replaceProof(id){
 
 let missionCacheProof={};
 
+
 async function loadMyProofs(){
- const {data,error}=await db.from('mission_proofs').select('*').eq('member_id',currentUser.id).order('created_at',{ascending:false});
- if(error){$('myProofs').textContent=error.message;return}
+ const {data,error}=await db
+  .from('mission_proofs')
+  .select('*')
+  .eq('member_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('myProofs').textContent=error.message;
+  return;
+ }
+
  missionCacheProof={};
- const cards=await Promise.all((data||[]).map(async p=>{
+
+ // เลือกเฉพาะหลักฐานล่าสุดของแต่ละภารกิจ
+ const latestProofs=[];
+ const seenMissions=new Set();
+
+ for(const p of (data||[])){
+  if(seenMissions.has(p.mission_id)) continue;
+
+  seenMissions.add(p.mission_id);
+  latestProofs.push(p);
   missionCacheProof[p.id]=p;
+ }
+
+ const cards=await Promise.all(latestProofs.map(async p=>{
   const m=missionCache[p.mission_id]||{};
-  let url='';try{url=await signedProofUrl(p.image_url)}catch(e){}
-  return `<div class="item"><b>${esc(m.product_name||'ภารกิจ')}</b> <span class="pill">${proofStatus(p.status)}</span>
-  <p>ผล AI: ${esc(p.ai_status||'รอตรวจ')} · ${esc(p.ai_reason||'')}</p>
-  ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
-  <label class="small">เปลี่ยนรูปหลักฐาน</label>
-  <input type="file" accept="image/*" id="replacefile-${p.id}">
-  <button class="secondary" onclick="replaceProof('${p.id}')">อัปโหลดรูปใหม่</button></div>`
+  let url='';
+
+  try{
+   url=await signedProofUrl(p.image_url);
+  }catch(e){
+   console.error('โหลดรูปหลักฐานไม่สำเร็จ',e);
+  }
+
+  return `<div class="item">
+   <b>${esc(m.product_name||'ภารกิจ')}</b>
+   <span class="pill">${proofStatus(p.status)}</span>
+   <p>ผล AI: ${esc(p.ai_status||'รอตรวจ')} · ${esc(p.ai_reason||'')}</p>
+   ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
+   <label class="small">เปลี่ยนรูปหลักฐาน</label>
+   <input type="file" accept="image/*" id="replacefile-${p.id}">
+   <button class="secondary" onclick="replaceProof('${p.id}')">อัปโหลดรูปใหม่</button>
+  </div>`;
  }));
- $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน'
+
+ $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
 }
+
 
 async function reportIssue(){
  const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();

@@ -633,6 +633,7 @@ async function leaveStatus(id,status){
  }catch(e){alert('อัปเดตคำขอลาไม่สำเร็จ: '+e.message)}
 }
 
+
 async function loadOwnerReviewQueue(){
  const box=$('ownerReviewQueue');
  if(!box)return;
@@ -641,74 +642,155 @@ async function loadOwnerReviewQueue(){
    .select('id,product_name,mission_date')
    .eq('owner_id',currentUser.id);
   if(error)throw error;
+
   const ids=(owned||[]).map(m=>m.id);
-  if(!ids.length){box.textContent='คุณยังไม่มีคลิปที่ส่งเข้าร่วมภารกิจ';return}
+  if(!ids.length){
+   box.textContent='คุณยังไม่มีคลิปที่ส่งเข้าร่วมภารกิจ';
+   return;
+  }
+
   const missionById={};
   (owned||[]).forEach(m=>missionById[m.id]=m);
 
-  const {data:proofs,error:pe}=await db.from('mission_proofs')
+  const {data:allProofs,error:pe}=await db.from('mission_proofs')
    .select('*')
    .in('mission_id',ids)
-   .eq('review_stage','owner_pending')
-   .order('created_at',{ascending:true});
+   .order('created_at',{ascending:false});
   if(pe)throw pe;
-  if(!proofs?.length){box.textContent='ไม่มีหลักฐานรอตรวจในขณะนี้';return}
+
+  // เลือกเฉพาะหลักฐานล่าสุดต่อสมาชิกต่อภารกิจ
+  const latestByMemberMission=new Map();
+  for(const p of (allProofs||[])){
+   const key=p.mission_id+'_'+p.member_id;
+   if(!latestByMemberMission.has(key)){
+    latestByMemberMission.set(key,p);
+   }
+  }
+
+  const proofs=Array.from(latestByMemberMission.values())
+   .filter(p=>p.review_stage==='owner_pending');
+
+  if(!proofs.length){
+   box.textContent='ไม่มีหลักฐานรอตรวจในขณะนี้';
+   return;
+  }
 
   const cards=await Promise.all(proofs.map(async p=>{
    const member=profileMap[p.member_id]||{};
    let image='';
    try{image=await signedProofUrl(p.image_url)}
    catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ',e)}
+
    const m=missionById[p.mission_id]||{};
+
    return `<div class="item">
     <b>${esc(member.display_name||'สมาชิก')} · LINE ${esc(member.line_name||'-')}</b>
     <p>คลิป: ${esc(m.product_name||'ภารกิจ')} · วันที่ ${esc(m.mission_date||'-')}<br>
     ส่งเมื่อ: ${new Date(p.created_at).toLocaleString('th-TH')}</p>
-    ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="รูปหลักฐานจากสมาชิก"></a>`:'<p>ไม่สามารถโหลดรูปหลักฐานได้</p>'}
+    ${image
+      ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="รูปหลักฐานจากสมาชิก"></a>`
+      : '<p>ไม่สามารถโหลดรูปหลักฐานได้</p>'}
     <button class="success" onclick="ownerReviewProof('${p.id}','approved')">✓ ถูกต้อง</button>
     <button class="secondary" onclick="ownerReviewProof('${p.id}','rejected')">ไม่ถูกต้อง ส่งให้แอดมิน</button>
    </div>`;
   }));
+
   box.innerHTML=cards.join('');
- }catch(e){box.textContent='โหลดคิวตรวจไม่สำเร็จ: '+e.message}
+ }catch(e){
+  box.textContent='โหลดคิวตรวจไม่สำเร็จ: '+e.message;
+ }
 }
+
+
 
 async function loadAdmin(){
  const {data:missions,error}=await db.from('missions')
   .select('*').order('created_at',{ascending:false}).limit(200);
- if(error){$('adminMissions').textContent=error.message;return}
+
+ if(error){
+  $('adminMissions').textContent=error.message;
+  return;
+ }
+
  await getProfiles();
  let html='';
 
  for(const m of (missions||[])){
   const owner=profileMap[m.owner_id]||{};
-  const {data:proofs}=await db.from('mission_proofs')
-   .select('*').eq('mission_id',m.id).order('created_at',{ascending:false});
+
+  const {data:allProofs,error:proofError}=await db.from('mission_proofs')
+   .select('*')
+   .eq('mission_id',m.id)
+   .order('created_at',{ascending:false});
+
+  if(proofError)throw proofError;
+
+  // แสดงหลักฐานล่าสุดเพียง 1 รายการต่อสมาชิกต่อภารกิจ
+  const latestByMember=new Map();
+
+  for(const p of (allProofs||[])){
+   if(!latestByMember.has(p.member_id)){
+    latestByMember.set(p.member_id,p);
+   }
+  }
+
+  const proofs=Array.from(latestByMember.values());
 
   html+=`<div class="item">
    <b>${esc(m.product_name)}</b>
    <p>เจ้าของ: ${esc(owner.display_name||m.owner_id)} · LINE: ${esc(owner.line_name||'-')}<br>
    <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>
-   สถานะคลิป: ${statusText(m.status)}</p>
-   <input id="note-${m.id}" placeholder="หมายเหตุถึงสมาชิก" value="${esc(m.admin_note||'')}">
-   <button onclick="adminSetMission('${m.id}','approved')">อนุมัติคลิปเจ้าของ</button>
-   <button class="secondary" onclick="adminSetMission('${m.id}','returned')">ส่งคลิปกลับแก้ไข</button>`;
+   สถานะคลิป: ${statusText(m.status)}</p>`;
 
-  for(const p of (proofs||[])){
+  if(!proofs.length){
+   html+='<p class="small">ยังไม่มีสมาชิกส่งหลักฐาน</p>';
+  }
+
+  for(const p of proofs){
    let image='';
-   try{image=await signedProofUrl(p.image_url)}catch(e){}
+
+   try{
+    image=await signedProofUrl(p.image_url);
+   }catch(e){
+    console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
+   }
+
    const member=profileMap[p.member_id]||{};
+
+   // แอดมินตรวจแทนเจ้าของคลิปได้ทันที
+   const canAdminReview=[
+    'owner_pending',
+    'admin_pending'
+   ].includes(p.review_stage);
+
    html+=`<div class="item">
     <b>หลักฐานจาก ${esc(member.display_name||p.member_id)}</b>
-    <p>LINE: ${esc(member.line_name||'-')} · สถานะ: ${reviewStageText(p.review_stage)}<br>
-    แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
-    ${p.owner_review_note?`<br>หมายเหตุเจ้าของคลิป: ${esc(p.owner_review_note)}`:''}</p>
-    ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`:'<p>ไม่สามารถเปิดรูปได้</p>'}
-    ${p.review_stage==='admin_pending'
-      ? `<button class="success" onclick="adminSetProof('${p.id}','approved')">✓ อนุมัติหลักฐาน</button><button class="secondary" onclick="adminSetProof('${p.id}','returned')">ส่งกลับให้สมาชิกแก้ไข</button>`
-      : `<span class="pill">${reviewStageText(p.review_stage)}</span>`}
+
+    <p>
+     LINE: ${esc(member.line_name||'-')} · สถานะ: ${reviewStageText(p.review_stage)}<br>
+     แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
+     ${p.owner_review_note?`<br>หมายเหตุเจ้าของคลิป: ${esc(p.owner_review_note)}`:''}
+     ${p.admin_review_note?`<br>หมายเหตุแอดมิน: ${esc(p.admin_review_note)}`:''}
+    </p>
+
+    ${image
+      ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`
+      : '<p>ไม่สามารถเปิดรูปได้</p>'}
+
+    ${canAdminReview
+      ? `
+       <button class="success" onclick="adminSetProof('${p.id}','approved')">
+        ✓ แอดมินอนุมัติหลักฐาน
+       </button>
+       <button class="secondary" onclick="adminSetProof('${p.id}','returned')">
+        ส่งหลักฐานกลับให้สมาชิกแก้ไข
+       </button>
+      `
+      : `<span class="pill">${reviewStageText(p.review_stage)}</span>`
+    }
    </div>`;
   }
+
   html+='</div>';
  }
 
@@ -716,21 +798,37 @@ async function loadAdmin(){
 
  const {data:leaves,error:le}=await db.from('leave_requests')
   .select('*').order('created_at',{ascending:false});
- if(le){$('adminLeaves').textContent=le.message}
- else $('adminLeaves').innerHTML=(leaves||[]).map(l=>{
-  const p=profileMap[l.member_id]||{};
-  return `<div class="item">สมาชิก ${esc(p.display_name||l.member_id)} · LINE ${esc(p.line_name||'-')}
-  <p>${esc(l.start_date)} ถึง ${esc(l.end_date)} · ${esc(l.reason||'')}<br>สถานะ: ${esc(l.status)}</p>
-  <button onclick="leaveStatus('${l.id}','approved')">อนุมัติลา</button>
-  <button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button></div>`
- }).join('')||'ไม่มีคำขอ';
+
+ if(le){
+  $('adminLeaves').textContent=le.message;
+ }else{
+  $('adminLeaves').innerHTML=(leaves||[]).map(l=>{
+   const p=profileMap[l.member_id]||{};
+   return `<div class="item">
+    สมาชิก ${esc(p.display_name||l.member_id)} · LINE ${esc(p.line_name||'-')}
+    <p>${esc(l.start_date)} ถึง ${esc(l.end_date)} · ${esc(l.reason||'')}<br>
+    สถานะ: ${esc(l.status)}</p>
+    <button onclick="leaveStatus('${l.id}','approved')">อนุมัติลา</button>
+    <button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button>
+   </div>`;
+  }).join('')||'ไม่มีคำขอ';
+ }
 
  const {data:issues,error:ie}=await db.from('mission_issues')
   .select('*').order('created_at',{ascending:false});
- if(ie){$('adminIssues').textContent=ie.message}
- else $('adminIssues').innerHTML=(issues||[]).map(i=>
-  `<div class="item">${esc(i.issue_type)}<p>${esc(i.details||'-')}<br>ภารกิจ: ${esc(i.mission_id)}<br>ผู้แจ้ง: ${esc(profileMap[i.reporter_id]?.display_name||i.reporter_id)}</p></div>`
- ).join('')||'ไม่มีรายงาน'
+
+ if(ie){
+  $('adminIssues').textContent=ie.message;
+ }else{
+  $('adminIssues').innerHTML=(issues||[]).map(i=>
+   `<div class="item">
+    ${esc(i.issue_type)}
+    <p>${esc(i.details||'-')}<br>
+    ภารกิจ: ${esc(i.mission_id)}<br>
+    ผู้แจ้ง: ${esc(profileMap[i.reporter_id]?.display_name||i.reporter_id)}</p>
+   </div>`
+  ).join('')||'ไม่มีรายงาน';
+ }
 }
 
 async function refreshAll(){

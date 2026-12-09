@@ -30,7 +30,8 @@ footer{text-align:center;color:#a77b60;font-size:12px;padding:20px}
 a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;margin:14px 0}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
 .small{font-size:12px;color:#98715c}.rank{font-weight:bold;color:#a64b0b}
-.proofimg{max-width:100%;max-height:320px;object-fit:contain;border-radius:10px;display:block;margin:8px auto}.reviewimg{width:100%;max-height:420px;object-fit:contain;background:#fffaf5;border:1px solid #f3d5bd;border-radius:12px;display:block;margin:10px 0}
+.proofimg{max-width:100%;max-height:320px;object-fit:contain;border-radius:10px;display:block;margin:8px auto}
+.reviewimg{width:100%;max-height:420px;object-fit:contain;background:#fffaf5;border:1px solid #f3d5bd;border-radius:12px;display:block;margin:10px 0}
 .progress{height:9px;background:#f6e8dc;border-radius:20px;overflow:hidden;margin:7px 0}
 .progress>span{display:block;height:100%;background:#20a45a}
 </style>
@@ -45,56 +46,100 @@ a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;
 <button onclick="connect()">เชื่อมต่อระบบ</button>
 <div class="status" id="connectStatus">กำลังตรวจสอบการเชื่อมต่อ</div>
 </section>
+
 <section class="card" id="authCard">
 <div id="loginForm"><h2>ยินดีต้อนรับสมาชิก</h2>
-<input id="loginName" placeholder="ชื่อผู้ใช้"><input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
-<button onclick="login()">เข้าสู่ระบบ</button><button class="secondary" onclick="showSignup()">สมัครสมาชิกใหม่</button></div>
+<input id="loginName" placeholder="ชื่อผู้ใช้">
+<input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
+<button onclick="login()">เข้าสู่ระบบ</button>
+<button class="secondary" onclick="showSignup()">สมัครสมาชิกใหม่</button>
+</div>
 <div id="signupForm" class="hidden"><h2>สมัครสมาชิก 🍊</h2>
-<input id="newName" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษ"><input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="ตั้ง PIN 4 หลัก">
+<input id="newName" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษ">
+<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="ตั้ง PIN 4 หลัก">
 <input id="newLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
 <p class="warning">กรุณาจดชื่อผู้ใช้และ PIN เก็บไว้ในที่ปลอดภัย ห้ามเปิดเผย PIN ให้ผู้อื่น</p>
-<button onclick="signup()">ยืนยันสมัครสมาชิก</button><button class="secondary" onclick="showLogin()">กลับหน้าเข้าสู่ระบบ</button></div>
+<button onclick="signup()">ยืนยันสมัครสมาชิก</button>
+<button class="secondary" onclick="showLogin()">กลับหน้าเข้าสู่ระบบ</button>
+</div>
 <div class="status" id="authMessage">กรุณาเชื่อมต่อ Supabase ก่อนใช้งาน</div>
 </section>
 
 <section class="card hidden" id="appPanel">
 <div class="row"><h2>ภารกิจของฉัน 🎯</h2><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
 <div class="status" id="memberInfo"></div>
-<div class="item"><div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
-<div id="lineDisplay" class="sub"></div><div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div></div>
+
+<div class="item">
+<div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
+<div id="lineDisplay" class="sub"></div>
+<div id="lineEditArea" class="hidden">
+<input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
+<button onclick="saveLine()">บันทึกชื่อ LINE</button>
+<button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button>
+</div>
+</div>
 
 <div id="memberArea">
-<div class="item"><h3>ส่งภารกิจใหม่</h3>
-<input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป"><input id="reelUrl" placeholder="วางลิงก์ Facebook Reels">
-<p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p><button onclick="submitMission()">ส่งภารกิจ</button></div>
+<div class="item">
+<h3>ส่งภารกิจใหม่</h3>
+<input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป">
+<input id="reelUrl" placeholder="วางลิงก์ Facebook Reels">
+<p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p>
+<button onclick="submitMission()">ส่งภารกิจ</button>
+</div>
 
-<div class="item"><h3>ภารกิจประจำวันของสมาชิก</h3>
+<div class="item">
+<h3>ภารกิจประจำวันของสมาชิก</h3>
 <p class="sub">กดเปิดคลิปเพื่อบันทึกการกดได้หนึ่งครั้งต่อสมาชิกต่อคลิป · ไม่สามารถกดคลิปของตัวเอง</p>
-<div id="allMissions">กำลังโหลด...</div></div>
+<div id="allMissions">กำลังโหลด...</div>
+</div>
 
 <div class="item"><h3>งานที่ฉันส่ง</h3><div id="myMissions">กำลังโหลด...</div></div>
 <div class="item"><h3>หลักฐานที่ฉันส่ง</h3><div id="myProofs">กำลังโหลด...</div></div>
 
-<div class="item"><h3>หลักฐานที่รอฉันตรวจในฐานะเจ้าของคลิป</h3><p class="sub">ตรวจหลักฐานของสมาชิกที่ทำภารกิจจากคลิปของคุณ</p><div id="ownerReviewQueue">กำลังโหลด...</div></div>
-
-<div class="item"><h3>แจ้งปัญหาลิงก์</h3>
-<select id="issueType"><option value="ลิงก์เสีย">ลิงก์เสีย</option><option value="คลิปถูกลบ">คลิปถูกลบ</option><option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option><option value="อื่น ๆ">อื่น ๆ</option></select>
-<textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea><input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)"><button onclick="reportIssue()">ส่งแจ้งปัญหา</button></div>
-
-<div class="item"><h3>ขอลาหยุด</h3><label>วันที่เริ่ม</label><input type="date" id="leaveStart"><label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd"><textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea><button onclick="requestLeave()">ส่งคำขอลา</button></div>
+<div class="item">
+<h3>หลักฐานที่รอฉันตรวจในฐานะเจ้าของคลิป</h3>
+<p class="sub">ตรวจหลักฐานของสมาชิกที่ทำภารกิจจากคลิปของคุณ</p>
+<div id="ownerReviewQueue">กำลังโหลด...</div>
 </div>
 
-<div id="adminArea" class="hidden"><hr><h2>แผงควบคุมแอดมิน 🛠️</h2>
+<div class="item">
+<h3>แจ้งปัญหาลิงก์</h3>
+<select id="issueType">
+<option value="ลิงก์เสีย">ลิงก์เสีย</option>
+<option value="คลิปถูกลบ">คลิปถูกลบ</option>
+<option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option>
+<option value="อื่น ๆ">อื่น ๆ</option>
+</select>
+<textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
+<input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)">
+<button onclick="reportIssue()">ส่งแจ้งปัญหา</button>
+</div>
+
+<div class="item">
+<h3>ขอลาหยุด</h3>
+<label>วันที่เริ่ม</label><input type="date" id="leaveStart">
+<label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd">
+<textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea>
+<button onclick="requestLeave()">ส่งคำขอลา</button>
+</div>
+</div>
+
+<div id="adminArea" class="hidden">
+<hr><h2>แผงควบคุมแอดมิน 🛠️</h2>
 <div class="item"><h3>รายการภารกิจและหลักฐานทั้งหมด</h3><div id="adminMissions">กำลังโหลด...</div></div>
 <div class="item"><h3>คำขอลาหยุด</h3><div id="adminLeaves">กำลังโหลด...</div></div>
 <div class="item"><h3>รายงานปัญหา</h3><div id="adminIssues">กำลังโหลด...</div></div>
 </div>
 </section>
-</main><footer>REAL MISSION DECEMBER 2026</footer>
+</main>
+<footer>REAL MISSION DECEMBER 2026</footer>
+
 <script>
 const SUPABASE_URL='https://tdkqlmxzjricjraiulmt.supabase.co';
 const SUPABASE_KEY='sb_publishable_vh5Ry7qja3pK5VrnX-6XoA_qTDLLtcG';
 const BUCKET='mission-proofs';
+
 let db=null,currentUser=null,currentProfile=null,profileMap={},missionCache={};
 const $=id=>document.getElementById(id);
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
@@ -108,6 +153,7 @@ function getEmail(n){return n.trim().toLowerCase()+'@realmission.app'}
 function getPassword(p){return 'RM-DEC-2026-'+p}
 function showSignup(){$('loginForm').classList.add('hidden');$('signupForm').classList.remove('hidden')}
 function showLogin(){$('signupForm').classList.add('hidden');$('loginForm').classList.remove('hidden')}
+
 function toggleLineEdit(show){
  const open=show===undefined?$('lineEditArea').classList.contains('hidden'):show;
  $('lineEditArea').classList.toggle('hidden',!open);
@@ -226,7 +272,8 @@ async function getProfiles(){
  (data||[]).forEach(p=>profileMap[p.id]=p);
  return data||[];
 }
- async function submitMission(){
+
+async function submitMission(){
  const product=$('productName').value.trim(),url=$('reelUrl').value.trim();
  if(!product||!url){alert('กรุณากรอกชื่อคลิปและลิงก์');return}
  if(!/^https?:\/\/\S+/i.test(url)){alert('ลิงก์ไม่ถูกต้อง');return}
@@ -279,79 +326,52 @@ async function loadMemberMissions(){
  const clipRanks={};
  daily.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach((m,i)=>clipRanks[m.id]=i+1);
 
- 
-const missionCards=await Promise.all((all||[]).map(async m=>{
+ const missionCards=await Promise.all((all||[]).map(async m=>{
   const owner=profileMap[m.owner_id]||{};
   const p=await getProgress(m);
   const isOwner=m.owner_id===currentUser.id;
 
-  const {data:myProofs}=await db
-    .from('mission_proofs')
-    .select('id,status,review_stage')
-    .eq('mission_id',m.id)
-    .eq('member_id',currentUser.id)
-    .order('created_at',{ascending:false})
-    .limit(1);
+  const {data:myProofs}=await db.from('mission_proofs')
+   .select('id,status,review_stage')
+   .eq('mission_id',m.id)
+   .eq('member_id',currentUser.id)
+   .order('created_at',{ascending:false})
+   .limit(1);
 
   const hasProof=(myProofs||[]).length>0;
   const myProof=myProofs?.[0];
 
   return `<div class="item">
-    <b>${esc(m.product_name)}</b>
-    <span class="pill">${statusText(m.status)}</span>
-
-    <p>เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
-    · LINE: ${esc(owner.line_name||'-')}<br>
-    วันที่: ${esc(m.mission_date)}
-    ${m.mission_date===today()
-      ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
-      : ''}
-    </p>
-
-    ${progressHtml(p)}
-
-    ${isOwner
-      ? '<button disabled class="secondary">คลิปของคุณเอง</button>'
-      : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
-        ${hasProof
-          ? `<p class="small">✓ ส่งหลักฐานแล้ว · ${reviewStageText(myProof.review_stage)} ดูสถานะและแก้ไขได้ในส่วนหลักฐานที่ฉันส่ง</p>`
-          : `
+   <b>${esc(m.product_name)}</b>
+   <span class="pill">${statusText(m.status)}</span>
+   <p>เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
+   · LINE: ${esc(owner.line_name||'-')}<br>
+   วันที่: ${esc(m.mission_date)}
+   ${m.mission_date===today()
+     ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
+     : ''}
+   </p>
+   ${progressHtml(p)}
+   ${isOwner
+     ? '<button disabled class="secondary">คลิปของคุณเอง</button>'
+     : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
+       ${hasProof
+         ? `<p class="small">✓ ส่งหลักฐานแล้ว · ${reviewStageText(myProof.review_stage)} ดูสถานะและแก้ไขได้ในส่วนหลักฐานที่ฉันส่ง</p>`
+         : `
 <div style="margin-top:14px;padding:14px;background:#fff9f1;border:1px solid #f3dcc5;border-radius:13px">
-  <div style="font-weight:bold;margin-bottom:10px">📸 ส่งรูปหลักฐานภารกิจ</div>
-
-  <input
-    type="file"
-    accept="image/*"
-    id="prooffile-${m.id}"
-    style="display:none"
-    onchange="previewMissionProof('${m.id}',this)"
-  >
-
-  <button
-    type="button"
-    style="background:#f47716;color:white;width:100%"
-    onclick="document.getElementById('prooffile-${m.id}').click()"
-  >📷 เลือกรูปหลักฐาน</button>
-
-  <div
-    id="proofpreview-${m.id}"
-    style="margin-top:12px;text-align:center"
-  ></div>
-
-  <button
-    type="button"
-    style="background:#249b62;color:white;width:100%;margin-top:10px"
-    onclick="sendProof('${m.id}')"
-  >✓ ส่งหลักฐาน</button>
+ <div style="font-weight:bold;margin-bottom:10px">📸 ส่งรูปหลักฐานภารกิจ</div>
+ <input type="file" accept="image/*" id="prooffile-${m.id}" style="display:none" onchange="previewMissionProof('${m.id}',this)">
+ <button type="button" style="background:#f47716;color:white;width:100%" onclick="document.getElementById('prooffile-${m.id}').click()">📷 เลือกรูปหลักฐาน</button>
+ <div id="proofpreview-${m.id}" style="margin-top:12px;text-align:center"></div>
+ <button type="button" style="background:#249b62;color:white;width:100%;margin-top:10px" onclick="sendProof('${m.id}')">✓ ส่งหลักฐาน</button>
 </div>
 `
-        }`
-    }
+       }`
+   }
   </div>`;
-}));
+ }));
 
-$('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
-
+ $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
 
  const mineCards=await Promise.all((mine||[]).map(async m=>{
   const {data:proofs}=await db.from('mission_proofs').select('id,status,review_stage,revision_count,created_at').eq('mission_id',m.id).order('created_at',{ascending:false});
@@ -371,45 +391,34 @@ async function signedProofUrl(path){
 }
 
 function previewMissionProof(missionId,input){
-  const preview=$('proofpreview-'+missionId);
-  if(!preview)return;
-
-  preview.innerHTML='';
-
-  const file=input.files && input.files[0];
-  if(!file)return;
-
-  if(!file.type.startsWith('image/')){
-    alert('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
-    input.value='';
-    return;
-  }
-
-  if(preview.dataset.url){
-    URL.revokeObjectURL(preview.dataset.url);
-  }
-
-  const url=URL.createObjectURL(file);
-  preview.dataset.url=url;
-
-  const img=document.createElement('img');
-  img.src=url;
-  img.alt='ภาพตัวอย่างหลักฐาน';
-  img.style.maxWidth='100%';
-  img.style.maxHeight='260px';
-  img.style.objectFit='contain';
-  img.style.borderRadius='12px';
-  img.style.border='1px solid #ead8c5';
-
-  preview.appendChild(img);
-
-  const caption=document.createElement('div');
-  caption.textContent='✓ เลือกรูปเรียบร้อยแล้ว';
-  caption.style.color='#249b62';
-  caption.style.fontSize='13px';
-  caption.style.marginTop='7px';
-
-  preview.appendChild(caption);
+ const preview=$('proofpreview-'+missionId);
+ if(!preview)return;
+ preview.innerHTML='';
+ const file=input.files && input.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+  alert('กรุณาเลือกไฟล์รูปภาพเท่านั้น');
+  input.value='';
+  return;
+ }
+ if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+ const url=URL.createObjectURL(file);
+ preview.dataset.url=url;
+ const img=document.createElement('img');
+ img.src=url;
+ img.alt='ภาพตัวอย่างหลักฐาน';
+ img.style.maxWidth='100%';
+ img.style.maxHeight='260px';
+ img.style.objectFit='contain';
+ img.style.borderRadius='12px';
+ img.style.border='1px solid #ead8c5';
+ preview.appendChild(img);
+ const caption=document.createElement('div');
+ caption.textContent='✓ เลือกรูปเรียบร้อยแล้ว';
+ caption.style.color='#249b62';
+ caption.style.fontSize='13px';
+ caption.style.marginTop='7px';
+ preview.appendChild(caption);
 }
 
 async function sendProof(id){
@@ -418,54 +427,56 @@ async function sendProof(id){
  if(!file.type.startsWith('image/')){alert('กรุณาเลือกไฟล์รูปภาพ');return}
  if(file.size>10*1024*1024){alert('รูปต้องมีขนาดไม่เกิน 10 MB');return}
  try{
-  const {data:existing,error:checkError}=await db.from('mission_proofs').select('id,status,review_stage').eq('mission_id',id).eq('member_id',currentUser.id).order('created_at',{ascending:false}).limit(1);
+  const {data:existing,error:checkError}=await db.from('mission_proofs')
+   .select('id,status,review_stage')
+   .eq('mission_id',id)
+   .eq('member_id',currentUser.id)
+   .order('created_at',{ascending:false})
+   .limit(1);
   if(checkError)throw checkError;
-  if(existing?.length){alert('คุณเคยส่งหลักฐานของคลิปนี้แล้ว กรุณาไปที่ส่วน “หลักฐานที่ฉันส่ง” เพื่อดูสถานะหรือเปลี่ยนรูปเมื่อถูกส่งกลับ');return}
+  if(existing?.length){
+   alert('คุณเคยส่งหลักฐานของคลิปนี้แล้ว กรุณาไปที่ส่วน “หลักฐานที่ฉันส่ง” เพื่อดูสถานะหรือเปลี่ยนรูป');
+   return;
+  }
   const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
   const path=`${id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
   const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
   if(upError)throw upError;
-  const {error}=await db.from('mission_proofs').insert({mission_id:id,member_id:currentUser.id,image_url:path,status:'pending',review_stage:'owner_pending',revision_count:0});
+  const {error}=await db.from('mission_proofs').insert({
+   mission_id:id,member_id:currentUser.id,image_url:path,
+   status:'pending',review_stage:'owner_pending',revision_count:0
+  });
   if(error){await db.storage.from(BUCKET).remove([path]);throw error}
   await refreshAll();
   alert('ส่งหลักฐานเรียบร้อยแล้ว 🧡 คุณทำภารกิจคลิปถัดไปได้เลย สถานะ: รอเจ้าของคลิปตรวจ');
  }catch(e){alert('ส่งหลักฐานไม่สำเร็จ: '+e.message)}
 }
 
-
 async function replaceProof(id){
  const file=$('replacefile-'+id)?.files?.[0];
-
- if(!file){
-  alert('กรุณาเลือกรูปใหม่');
-  return;
- }
-
+ if(!file){alert('กรุณาเลือกรูปใหม่');return}
  if(!file.type.startsWith('image/')||file.size>10*1024*1024){
   alert('กรุณาเลือกไฟล์รูปไม่เกิน 10 MB');
   return;
  }
 
  try{
-  const ext=(file.name.split('.').pop()||'jpg')
-   .toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
-
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
   const oldProof=missionCacheProof[id];
 
-  if(!oldProof){
-   throw new Error('ไม่พบข้อมูลหลักฐาน กรุณารีเฟรชหน้าเว็บ');
+  if(!oldProof)throw new Error('ไม่พบข้อมูลหลักฐาน กรุณารีเฟรชหน้าเว็บ');
+
+  if(oldProof.status==='approved'||oldProof.review_stage==='approved'){
+   throw new Error('หลักฐานที่อนุมัติแล้วไม่สามารถเปลี่ยนรูปได้');
   }
 
-  if(oldProof.review_stage!=='member_revision' && oldProof.status!=='returned'){
-   throw new Error('เปลี่ยนรูปได้เมื่อแอดมินส่งหลักฐานกลับมาให้แก้ไขเท่านั้น');
+  const allowedStages=['owner_pending','admin_pending','member_revision'];
+  if(!allowedStages.includes(oldProof.review_stage||'owner_pending')&&oldProof.status!=='returned'){
+   throw new Error('ไม่สามารถเปลี่ยนรูปในสถานะนี้ได้');
   }
 
   const path=`${oldProof.mission_id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
-
-  const {error:upError}=await db.storage
-   .from(BUCKET)
-   .upload(path,file,{contentType:file.type,upsert:false});
-
+  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
   if(upError)throw upError;
 
   const {error}=await db.rpc('rm_v2_member_replace_proof',{
@@ -478,24 +489,26 @@ async function replaceProof(id){
    throw error;
   }
 
-  await loadMyProofs();
   await refreshAll();
-  alert('เปลี่ยนรูปหลักฐานเรียบร้อยแล้ว 🧡 ระบบส่งเข้าคิวแอดมินตรวจสอบอีกครั้งโดยอัตโนมัติ');
 
+  const nextQueue=
+   oldProof.review_stage==='admin_pending'||
+   oldProof.review_stage==='member_revision'||
+   oldProof.status==='returned'
+    ? 'คิวแอดมินตรวจสอบ'
+    : 'คิวเจ้าของคลิปตรวจ';
+
+  alert('เปลี่ยนรูปหลักฐานเรียบร้อยแล้ว 🧡 รูปใหม่ถูกส่งเข้าคิว'+nextQueue+'แล้ว');
  }catch(e){
   console.error(e);
   alert('เปลี่ยนรูปไม่สำเร็จ: '+e.message);
  }
 }
 
-
 let missionCacheProof={};
 
-
-
 async function loadMyProofs(){
- const {data,error}=await db
-  .from('mission_proofs')
+ const {data,error}=await db.from('mission_proofs')
   .select('*')
   .eq('member_id',currentUser.id)
   .order('created_at',{ascending:false});
@@ -505,10 +518,7 @@ async function loadMyProofs(){
   return;
  }
 
- // ล้างข้อมูลหลักฐานเดิมในหน่วยความจำ
  missionCacheProof={};
-
- // เลือกเฉพาะหลักฐานล่าสุดของแต่ละภารกิจ
  const latestByMission=new Map();
 
  for(const p of (data||[])){
@@ -520,47 +530,42 @@ async function loadMyProofs(){
 
  const latestProofs=Array.from(latestByMission.values());
 
- // สร้างรายการแสดงผลใหม่
- const cards=await Promise.all(
-  latestProofs.map(async p=>{
-   const m=missionCache[p.mission_id]||{};
-   let url='';
+ const cards=await Promise.all(latestProofs.map(async p=>{
+  const m=missionCache[p.mission_id]||{};
+  let url='';
+  try{url=await signedProofUrl(p.image_url)}
+  catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ:',e)}
 
-   try{
-    url=await signedProofUrl(p.image_url);
-   }catch(e){
-    console.error('โหลดรูปหลักฐานไม่สำเร็จ:',e);
-   }
+  return `<div class="item">
+   <b>${esc(m.product_name||'ภารกิจ')}</b>
+   <span class="pill">${reviewStageText(p.review_stage)}</span>
+   <p>สถานะ: ${reviewStageText(p.review_stage)}<br>
+   แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
+   ${p.admin_review_note?`<br>หมายเหตุแอดมิน: ${esc(p.admin_review_note)}`:''}</p>
+   ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
 
-   return `<div class="item">
-    <b>${esc(m.product_name||'ภารกิจ')}</b>
-    <span class="pill">${reviewStageText(p.review_stage)}</span>
+   ${p.status!=='approved'&&p.review_stage!=='approved'&&
+     (['owner_pending','admin_pending','member_revision'].includes(p.review_stage||'owner_pending')||p.status==='returned')?`
+    <label class="small">ต้องการแก้ไขรูปหลักฐานใช่ไหม? เลือกรูปใหม่ได้เลย โดยรูปเดิมจะถูกเก็บไว้ในประวัติ</label>
+    <input type="file" accept="image/*" id="replacefile-${p.id}">
+    <button class="secondary" onclick="replaceProof('${p.id}')">📷 เปลี่ยนรูปหลักฐาน</button>
+   `:''}
+  </div>`;
+ }));
 
-    <p>สถานะ: ${reviewStageText(p.review_stage)}<br>แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง${p.admin_review_note?`<br>หมายเหตุแอดมิน: ${esc(p.admin_review_note)}`:''}</p>
-
-    ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
-
-    ${p.review_stage==='member_revision'||p.status==='returned' ? `
-     <label class="small">แอดมินส่งกลับให้แก้ไข — เลือกรูปใหม่</label>
-     <input type="file" accept="image/*" id="replacefile-${p.id}">
-     <button class="secondary" onclick="replaceProof('${p.id}')">อัปโหลดรูปใหม่และส่งให้แอดมินตรวจ</button>
-    ` : ''}
-   </div>`;
-  })
- );
-
- // เขียนรายการใหม่ลงกล่องเพียงครั้งเดียว
- $('myProofs').innerHTML=
-  cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
+ $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
 }
 
 async function reportIssue(){
  const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();
  if(!mission){alert('กรุณากรอกรหัสภารกิจ');return}
  try{
-  const {error}=await db.from('mission_issues').insert({mission_id:mission,reporter_id:currentUser.id,issue_type:type,details});
+  const {error}=await db.from('mission_issues').insert({
+   mission_id:mission,reporter_id:currentUser.id,issue_type:type,details
+  });
   if(error)throw error;
-  alert('ส่งรายงานแล้ว');$('issueDetails').value=''
+  alert('ส่งรายงานแล้ว');
+  $('issueDetails').value='';
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
 }
 
@@ -568,7 +573,9 @@ async function requestLeave(){
  const start=$('leaveStart').value,end=$('leaveEnd').value,reason=$('leaveReason').value.trim();
  if(!start||!end||end<start){alert('กรุณาเลือกวันที่ให้ถูกต้อง');return}
  try{
-  const {error}=await db.from('leave_requests').insert({member_id:currentUser.id,start_date:start,end_date:end,reason});
+  const {error}=await db.from('leave_requests').insert({
+   member_id:currentUser.id,start_date:start,end_date:end,reason
+  });
   if(error)throw error;
   alert('ส่งคำขอลาแล้ว')
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
@@ -582,7 +589,9 @@ async function adminSetProof(id,decision){
   if(!note.trim()){alert('กรุณาระบุเหตุผลที่ส่งกลับแก้ไข');return}
  }
  try{
-  const {error}=await db.rpc('rm_v3_admin_review_proof',{p_proof_id:id,p_decision:decision,p_note:note});
+  const {error}=await db.rpc('rm_v3_admin_review_proof',{
+   p_proof_id:id,p_decision:decision,p_note:note
+  });
   if(error)throw error;
   alert(decision==='approved'?'อนุมัติหลักฐานแล้ว':'ส่งหลักฐานกลับให้สมาชิกแก้ไขแล้ว');
   await refreshAll();
@@ -596,7 +605,9 @@ async function ownerReviewProof(id,decision){
   if(note===null)return;
  }
  try{
-  const {error}=await db.rpc('rm_v3_owner_review_proof',{p_proof_id:id,p_decision:decision,p_note:note});
+  const {error}=await db.rpc('rm_v3_owner_review_proof',{
+   p_proof_id:id,p_decision:decision,p_note:note
+  });
   if(error)throw error;
   alert(decision==='approved'?'ยืนยันหลักฐานถูกต้องแล้ว ภารกิจนี้นับว่าสำเร็จ':'ส่งหลักฐานให้แอดมินตรวจสอบต่อแล้ว');
   await refreshAll();
@@ -609,7 +620,8 @@ async function adminSetMission(id,status){
    p_mission_id:id,p_status:status,p_admin_note:$('note-'+id).value.trim()||null
   });
   if(error)throw error;
-  alert('อัปเดตสถานะคลิปแล้ว');await loadAdmin()
+  alert('อัปเดตสถานะคลิปแล้ว');
+  await loadAdmin()
  }catch(e){alert('อัปเดตคลิปไม่สำเร็จ: '+e.message)}
 }
 
@@ -625,51 +637,85 @@ async function loadOwnerReviewQueue(){
  const box=$('ownerReviewQueue');
  if(!box)return;
  try{
-  const {data:owned,error}=await db.from('missions').select('id,product_name,mission_date').eq('owner_id',currentUser.id);
+  const {data:owned,error}=await db.from('missions')
+   .select('id,product_name,mission_date')
+   .eq('owner_id',currentUser.id);
   if(error)throw error;
   const ids=(owned||[]).map(m=>m.id);
   if(!ids.length){box.textContent='คุณยังไม่มีคลิปที่ส่งเข้าร่วมภารกิจ';return}
-  const missionById={};(owned||[]).forEach(m=>missionById[m.id]=m);
-  const {data:proofs,error:pe}=await db.from('mission_proofs').select('*').in('mission_id',ids).eq('review_stage','owner_pending').order('created_at',{ascending:true});
+  const missionById={};
+  (owned||[]).forEach(m=>missionById[m.id]=m);
+
+  const {data:proofs,error:pe}=await db.from('mission_proofs')
+   .select('*')
+   .in('mission_id',ids)
+   .eq('review_stage','owner_pending')
+   .order('created_at',{ascending:true});
   if(pe)throw pe;
   if(!proofs?.length){box.textContent='ไม่มีหลักฐานรอตรวจในขณะนี้';return}
+
   const cards=await Promise.all(proofs.map(async p=>{
-   const member=profileMap[p.member_id]||{};let image='';
-   try{image=await signedProofUrl(p.image_url)}catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ',e)}
+   const member=profileMap[p.member_id]||{};
+   let image='';
+   try{image=await signedProofUrl(p.image_url)}
+   catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ',e)}
    const m=missionById[p.mission_id]||{};
-   return `<div class="item"><b>${esc(member.display_name||'สมาชิก')} · LINE ${esc(member.line_name||'-')}</b><p>คลิป: ${esc(m.product_name||'ภารกิจ')} · วันที่ ${esc(m.mission_date||'-')}<br>ส่งเมื่อ: ${new Date(p.created_at).toLocaleString('th-TH')}</p>${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="รูปหลักฐานจากสมาชิก"></a>`:'<p>ไม่สามารถโหลดรูปหลักฐานได้</p>'}<button class="success" onclick="ownerReviewProof('${p.id}','approved')">✓ ถูกต้อง</button><button class="secondary" onclick="ownerReviewProof('${p.id}','rejected')">ไม่ถูกต้อง ส่งให้แอดมิน</button></div>`;
+   return `<div class="item">
+    <b>${esc(member.display_name||'สมาชิก')} · LINE ${esc(member.line_name||'-')}</b>
+    <p>คลิป: ${esc(m.product_name||'ภารกิจ')} · วันที่ ${esc(m.mission_date||'-')}<br>
+    ส่งเมื่อ: ${new Date(p.created_at).toLocaleString('th-TH')}</p>
+    ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="รูปหลักฐานจากสมาชิก"></a>`:'<p>ไม่สามารถโหลดรูปหลักฐานได้</p>'}
+    <button class="success" onclick="ownerReviewProof('${p.id}','approved')">✓ ถูกต้อง</button>
+    <button class="secondary" onclick="ownerReviewProof('${p.id}','rejected')">ไม่ถูกต้อง ส่งให้แอดมิน</button>
+   </div>`;
   }));
   box.innerHTML=cards.join('');
  }catch(e){box.textContent='โหลดคิวตรวจไม่สำเร็จ: '+e.message}
 }
 
 async function loadAdmin(){
- const {data:missions,error}=await db.from('missions').select('*').order('created_at',{ascending:false}).limit(200);
+ const {data:missions,error}=await db.from('missions')
+  .select('*').order('created_at',{ascending:false}).limit(200);
  if(error){$('adminMissions').textContent=error.message;return}
- await getProfiles();let html='';
+ await getProfiles();
+ let html='';
+
  for(const m of (missions||[])){
   const owner=profileMap[m.owner_id]||{};
-  const {data:proofs}=await db.from('mission_proofs').select('*').eq('mission_id',m.id).order('created_at',{ascending:false});
-  html+=`<div class="item"><b>${esc(m.product_name)}</b>
-  <p>เจ้าของ: ${esc(owner.display_name||m.owner_id)} · LINE: ${esc(owner.line_name||'-')}<br>
-  <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>สถานะคลิป: ${statusText(m.status)}</p>
-  <input id="note-${m.id}" placeholder="หมายเหตุถึงสมาชิก" value="${esc(m.admin_note||'')}">
-  <button onclick="adminSetMission('${m.id}','approved')">อนุมัติคลิปเจ้าของ</button>
-  <button class="secondary" onclick="adminSetMission('${m.id}','returned')">ส่งคลิปกลับแก้ไข</button>`;
+  const {data:proofs}=await db.from('mission_proofs')
+   .select('*').eq('mission_id',m.id).order('created_at',{ascending:false});
+
+  html+=`<div class="item">
+   <b>${esc(m.product_name)}</b>
+   <p>เจ้าของ: ${esc(owner.display_name||m.owner_id)} · LINE: ${esc(owner.line_name||'-')}<br>
+   <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>
+   สถานะคลิป: ${statusText(m.status)}</p>
+   <input id="note-${m.id}" placeholder="หมายเหตุถึงสมาชิก" value="${esc(m.admin_note||'')}">
+   <button onclick="adminSetMission('${m.id}','approved')">อนุมัติคลิปเจ้าของ</button>
+   <button class="secondary" onclick="adminSetMission('${m.id}','returned')">ส่งคลิปกลับแก้ไข</button>`;
+
   for(const p of (proofs||[])){
-   let image='';try{image=await signedProofUrl(p.image_url)}catch(e){}
+   let image='';
+   try{image=await signedProofUrl(p.image_url)}catch(e){}
    const member=profileMap[p.member_id]||{};
-   html+=`<div class="item"><b>หลักฐานจาก ${esc(member.display_name||p.member_id)}</b>
-   <p>LINE: ${esc(member.line_name||'-')} · สถานะ: ${reviewStageText(p.review_stage)}<br>แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง${p.owner_review_note?`<br>หมายเหตุเจ้าของคลิป: ${esc(p.owner_review_note)}`:''}</p>
-   ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`:'<p>ไม่สามารถเปิดรูปได้</p>'}
-   ${p.review_stage==='admin_pending' ? `<button class="success" onclick="adminSetProof('${p.id}','approved')">✓ อนุมัติหลักฐาน</button><button class="secondary" onclick="adminSetProof('${p.id}','returned')">ส่งกลับให้สมาชิกแก้ไข</button>` : `<span class="pill">${reviewStageText(p.review_stage)}</span>`}
-   </div>`
+   html+=`<div class="item">
+    <b>หลักฐานจาก ${esc(member.display_name||p.member_id)}</b>
+    <p>LINE: ${esc(member.line_name||'-')} · สถานะ: ${reviewStageText(p.review_stage)}<br>
+    แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
+    ${p.owner_review_note?`<br>หมายเหตุเจ้าของคลิป: ${esc(p.owner_review_note)}`:''}</p>
+    ${image?`<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`:'<p>ไม่สามารถเปิดรูปได้</p>'}
+    ${p.review_stage==='admin_pending'
+      ? `<button class="success" onclick="adminSetProof('${p.id}','approved')">✓ อนุมัติหลักฐาน</button><button class="secondary" onclick="adminSetProof('${p.id}','returned')">ส่งกลับให้สมาชิกแก้ไข</button>`
+      : `<span class="pill">${reviewStageText(p.review_stage)}</span>`}
+   </div>`;
   }
-  html+='</div>'
+  html+='</div>';
  }
+
  $('adminMissions').innerHTML=html||'ยังไม่มีภารกิจ';
 
- const {data:leaves,error:le}=await db.from('leave_requests').select('*').order('created_at',{ascending:false});
+ const {data:leaves,error:le}=await db.from('leave_requests')
+  .select('*').order('created_at',{ascending:false});
  if(le){$('adminLeaves').textContent=le.message}
  else $('adminLeaves').innerHTML=(leaves||[]).map(l=>{
   const p=profileMap[l.member_id]||{};
@@ -679,7 +725,8 @@ async function loadAdmin(){
   <button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button></div>`
  }).join('')||'ไม่มีคำขอ';
 
- const {data:issues,error:ie}=await db.from('mission_issues').select('*').order('created_at',{ascending:false});
+ const {data:issues,error:ie}=await db.from('mission_issues')
+  .select('*').order('created_at',{ascending:false});
  if(ie){$('adminIssues').textContent=ie.message}
  else $('adminIssues').innerHTML=(issues||[]).map(i=>
   `<div class="item">${esc(i.issue_type)}<p>${esc(i.details||'-')}<br>ภารกิจ: ${esc(i.mission_id)}<br>ผู้แจ้ง: ${esc(profileMap[i.reporter_id]?.display_name||i.reporter_id)}</p></div>`
@@ -706,8 +753,14 @@ setInterval(async()=>{
 window.addEventListener('load',async()=>{
  const {data:{session}}=await db.auth.getSession();
  if(session){
-  try{currentUser=session.user;await loadProfile(currentUser);await enterApp()}
-  catch(e){console.error(e);msg(e.message)}
+  try{
+   currentUser=session.user;
+   await loadProfile(currentUser);
+   await enterApp()
+  }catch(e){
+   console.error(e);
+   msg(e.message)
+  }
  }
 });
 </script>

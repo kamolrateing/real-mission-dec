@@ -39,7 +39,7 @@ a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;
 <body>
 <header><h1>REAL MISSION 🍊</h1><p>DECEMBER MISSION 2026</p></header>
 <main>
-<section class="card" id="connectionCard">
+<section class="card hidden" id="connectionCard">
 <h2>ตั้งค่าการเชื่อมต่อ</h2><p class="sub">ใช้ Supabase โปรเจกต์เดิมของกลุ่ม</p>
 <input id="projectUrl" placeholder="Supabase Project URL">
 <input id="publicKey" placeholder="Supabase Publishable Key">
@@ -47,7 +47,7 @@ a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;
 <div class="status" id="connectStatus">กำลังตรวจสอบการเชื่อมต่อ</div>
 </section>
 
-<section class="card" id="authCard">
+<section class="card hidden" id="authCard">
 <div id="loginForm"><h2>ยินดีต้อนรับสมาชิก</h2>
 <input id="loginName" placeholder="ชื่อผู้ใช้">
 <input id="loginPin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4 หลัก">
@@ -163,14 +163,19 @@ function toggleLineEdit(show){
 async function connect(){
  try{
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
   const {error}=await db.auth.getSession();
   if(error)throw error;
-  $('connectStatus').textContent='เชื่อมต่อ Supabase สำเร็จ 🧡';
-  msg('ระบบพร้อมใช้งาน');
+
   $('connectionCard').classList.add('hidden');
   $('authCard').classList.remove('hidden');
+
+  msg('ระบบพร้อมใช้งาน 🧡');
+
  }catch(e){
-  $('connectStatus').textContent='เชื่อมต่อไม่สำเร็จ: '+e.message
+  $('connectionCard').classList.add('hidden');
+  $('authCard').classList.remove('hidden');
+  msg('เชื่อมต่อระบบไม่สำเร็จ กรุณาติดต่อแอดมิน: '+e.message);
  }
 }
 connect();

@@ -777,12 +777,14 @@ async function loadAdmin(){
 
   for(const p of proofs){
    let image='';
+let imageError='';
 
-   try{
-    image=await signedProofUrl(p.image_url);
-   }catch(e){
-    console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
-   }
+try{
+ image=await signedProofUrl(p.image_url);
+}catch(e){
+ imageError=e.message||String(e);
+ console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
+}
 
    const member=profileMap[p.member_id]||{};
 
@@ -804,7 +806,7 @@ async function loadAdmin(){
 
     ${image
       ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`
-      : '<p>ไม่สามารถเปิดรูปได้</p>'}
+      : `<p style="color:#b42318">เปิดรูปไม่สำเร็จ: ${esc(imageError||'ไม่ทราบสาเหตุ')}</p>`} 
 
     ${canAdminReview
       ? `

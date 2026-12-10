@@ -409,8 +409,8 @@ const mineCards=await Promise.all((mine||[]).map(async m=>{
    <p class="small">หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)</p></div>`
  }));
 
- $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ'
-
+$('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ'
+}
 
 async function signedProofUrl(path){
  if(/^https?:\/\//i.test(path))return path;

@@ -373,15 +373,39 @@ async function loadMemberMissions(){
 
  $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
 
- const mineCards=await Promise.all((mine||[]).map(async m=>{
-  const {data:proofs}=await db.from('mission_proofs').select('id,status,review_stage,revision_count,created_at').eq('mission_id',m.id).order('created_at',{ascending:false});
-  return `<div class="item"><b>${esc(m.product_name)}</b>
-  <p>สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p>
-  <p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p>
-  <p class="small">หลักฐานที่สมาชิกส่ง: ${(proofs||[]).length} รายการ</p></div>`
+ 
+const mineCards=await Promise.all((mine||[]).map(async m=>{
+   const {data:allProofs,error:proofError}=await db
+    .from('mission_proofs')
+    .select('id,member_id,status,review_stage,created_at')
+    .eq('mission_id',m.id)
+    .order('created_at',{ascending:false});
+
+   if(proofError)throw proofError;
+
+   // เลือกหลักฐานล่าสุดของสมาชิกแต่ละคน
+   const latestByMember=new Map();
+
+   for(const p of (allProofs||[])){
+    if(!latestByMember.has(p.member_id)){
+     latestByMember.set(p.member_id,p);
+    }
+   }
+
+   // นับเฉพาะหลักฐานที่อนุมัติแล้วเท่านั้น
+   const successCount=Array.from(latestByMember.values())
+    .filter(p=>p.status==='approved'||p.review_stage==='approved')
+    .length;
+
+   return `<div class="item"><b>${esc(m.product_name)}</b>
+   <p>สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>
+   หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p>
+   <p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p>
+   <p class="small">หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)</p></div>`
  }));
+
  $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ'
-}
+
 
 async function signedProofUrl(path){
  if(/^https?:\/\//i.test(path))return path;

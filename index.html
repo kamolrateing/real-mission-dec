@@ -707,8 +707,14 @@ async function loadOwnerReviewQueue(){
   const cards=await Promise.all(proofs.map(async p=>{
    const member=profileMap[p.member_id]||{};
    let image='';
-   try{image=await signedProofUrl(p.image_url)}
-   catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ',e)}
+let imageError='';
+
+try{
+ image=await signedProofUrl(p.image_url);
+}catch(e){
+ imageError=e.message||String(e);
+ console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
+}
 
    const m=missionById[p.mission_id]||{};
 

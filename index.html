@@ -34,6 +34,26 @@ a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;
 .reviewimg{width:100%;max-height:420px;object-fit:contain;background:#fffaf5;border:1px solid #f3d5bd;border-radius:12px;display:block;margin:10px 0}
 .progress{height:9px;background:#f6e8dc;border-radius:20px;overflow:hidden;margin:7px 0}
 .progress>span{display:block;height:100%;background:#20a45a}
+
+/* เมนูแยกหน้า */
+body{padding-bottom:92px}
+main{max-width:900px}
+.page-title{font-size:21px;font-weight:800;margin:4px 0 5px;color:#9b4b0c}
+.page-subtitle{font-size:13px;color:#98715c;margin:0 0 15px}
+.bottom-nav{position:fixed;z-index:9000;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border-top:1px solid #f1d8c4;display:flex;justify-content:space-around;gap:3px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 22px rgba(100,55,20,.08)}
+.bottom-nav button{flex:1;min-width:0;margin:0;padding:8px 2px;background:transparent;color:#9a765e;border-radius:12px;font-size:10px;line-height:1.35;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bottom-nav button .nav-icon{font-size:19px}
+.bottom-nav button.active{background:#fff0df;color:#c65d0c}
+.bottom-nav button.admin-nav{color:#7653a6}
+.page-panel{display:none;animation:pageIn .18s ease}
+.page-panel.active{display:block}
+@keyframes pageIn{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 18px}
+.summary-box{background:linear-gradient(145deg,#fff,#fff8f0);border:1px solid #f4ddca;border-radius:16px;padding:14px;min-width:0}
+.summary-box strong{display:block;font-size:25px;color:#b95712;margin-bottom:4px}
+.summary-box span{font-size:12px;color:#8e705c;line-height:1.4}
+.page-panel .item:first-child{margin-top:0}
+@media(min-width:700px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(900px,100%);border:1px solid #f1d8c4;border-bottom:0;border-radius:18px 18px 0 0}.bottom-nav button{font-size:12px}.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -66,72 +86,59 @@ a{color:#bd560c;overflow-wrap:anywhere}hr{border:0;border-top:1px solid #f3dfcf;
 </section>
 
 <section class="card hidden" id="appPanel">
-<div class="row"><h2>ภารกิจของฉัน 🎯</h2><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
-<div class="status" id="memberInfo"></div>
+<div class="row" style="align-items:center"><div><h2 style="margin:0">ยินดีต้อนรับ 🍊</h2><div class="small" id="memberInfo"></div></div><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
 
-<div class="item">
-<div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
-<div id="lineDisplay" class="sub"></div>
-<div id="lineEditArea" class="hidden">
-<input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
-<button onclick="saveLine()">บันทึกชื่อ LINE</button>
-<button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button>
-</div>
-</div>
-
-<div id="memberArea">
-<div class="item">
-<h3>ส่งภารกิจใหม่</h3>
-<input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป">
-<input id="reelUrl" placeholder="วางลิงก์ Facebook Reels">
-<p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p>
-<button onclick="submitMission()">ส่งภารกิจ</button>
+<div id="page-me" class="page-panel active">
+ <div class="page-title">👤 ฉัน</div><p class="page-subtitle">ข้อมูลสมาชิกและการลาหยุด</p>
+ <div class="item">
+  <div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
+  <div id="lineDisplay" class="sub"></div>
+  <div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div>
+ </div>
+ <div class="item"><h3>ขอลาหยุด</h3><label>วันที่เริ่ม</label><input type="date" id="leaveStart"><label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd"><textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea><button onclick="requestLeave()">ส่งคำขอลา</button></div>
 </div>
 
-<div class="item">
-<h3>ภารกิจประจำวันของสมาชิก</h3>
-<p class="sub">กดเปิดคลิปเพื่อบันทึกการกดได้หนึ่งครั้งต่อสมาชิกต่อคลิป · ไม่สามารถกดคลิปของตัวเอง</p>
-<div id="allMissions">กำลังโหลด...</div>
+<div id="page-submit" class="page-panel">
+ <div class="page-title">🔗 ลงลิงก์</div><p class="page-subtitle">ส่งคลิปใหม่และจัดการคลิปที่คุณเป็นเจ้าของ</p>
+ <div class="item"><h3>ส่งภารกิจใหม่</h3><input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป"><input id="reelUrl" placeholder="วางลิงก์ Facebook Reels"><p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p><button onclick="submitMission()">ส่งภารกิจ</button></div>
+ <div class="item"><h3>งานที่ฉันส่ง</h3><div id="myMissions">กำลังโหลด...</div></div>
 </div>
 
-<div class="item"><h3>งานที่ฉันส่ง</h3><div id="myMissions">กำลังโหลด...</div></div>
-<div class="item"><h3>หลักฐานที่ฉันส่ง</h3><div id="myProofs">กำลังโหลด...</div></div>
-
-<div class="item">
-<h3>หลักฐานที่รอฉันตรวจในฐานะเจ้าของคลิป</h3>
-<p class="sub">ตรวจหลักฐานของสมาชิกที่ทำภารกิจจากคลิปของคุณ</p>
-<div id="ownerReviewQueue">กำลังโหลด...</div>
+<div id="page-missions" class="page-panel">
+ <div class="page-title">🎯 ภารกิจ</div><p class="page-subtitle">แสดงเฉพาะคลิปของสมาชิกคนอื่น ไม่แสดงคลิปของคุณเอง</p>
+ <div class="item"><h3>ภารกิจประจำวันของสมาชิก</h3><p class="sub">กดเปิดคลิปเพื่อบันทึกการกดได้หนึ่งครั้งต่อสมาชิกต่อคลิป · ไม่สามารถกดคลิปของตัวเอง</p><div id="allMissions">กำลังโหลด...</div></div>
+ <div class="item"><h3>แจ้งปัญหาลิงก์ / คลิป</h3><select id="issueType"><option value="ลิงก์เสีย">ลิงก์เสีย</option><option value="คลิปถูกลบ">คลิปถูกลบ</option><option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option><option value="อื่น ๆ">อื่น ๆ</option></select><textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea><input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)"><button onclick="reportIssue()">ส่งแจ้งปัญหา</button></div>
 </div>
 
-<div class="item">
-<h3>แจ้งปัญหาลิงก์</h3>
-<select id="issueType">
-<option value="ลิงก์เสีย">ลิงก์เสีย</option>
-<option value="คลิปถูกลบ">คลิปถูกลบ</option>
-<option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option>
-<option value="อื่น ๆ">อื่น ๆ</option>
-</select>
-<textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea>
-<input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)">
-<button onclick="reportIssue()">ส่งแจ้งปัญหา</button>
+<div id="page-proofs" class="page-panel">
+ <div class="page-title">📸 ส่งงาน</div><p class="page-subtitle">หลักฐานที่คุณส่งและสถานะการตรวจสอบ</p>
+ <div class="item"><div id="myProofs">กำลังโหลด...</div></div>
 </div>
 
-<div class="item">
-<h3>ขอลาหยุด</h3>
-<label>วันที่เริ่ม</label><input type="date" id="leaveStart">
-<label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd">
-<textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea>
-<button onclick="requestLeave()">ส่งคำขอลา</button>
-</div>
+<div id="page-owner" class="page-panel">
+ <div class="page-title">🤝 เพื่อนกดงานฉัน</div><p class="page-subtitle">ตรวจหลักฐานของสมาชิกที่ทำภารกิจจากคลิปของคุณ</p>
+ <div class="item"><div id="ownerReviewQueue">กำลังโหลด...</div></div>
 </div>
 
-<div id="adminArea" class="hidden">
-<hr><h2>แผงควบคุมแอดมิน 🛠️</h2>
-<div class="item"><h3>รายการภารกิจและหลักฐานทั้งหมด</h3><div id="adminMissions">กำลังโหลด...</div></div>
-<div class="item"><h3>คำขอลาหยุด</h3><div id="adminLeaves">กำลังโหลด...</div></div>
-<div class="item"><h3>รายงานปัญหา</h3><div id="adminIssues">กำลังโหลด...</div></div>
+<div id="page-admin" class="page-panel">
+ <div class="page-title">🛠️ แอดมิน</div><p class="page-subtitle">ภาพรวมระบบและเครื่องมือตรวจสอบสำหรับผู้ดูแลเท่านั้น</p>
+ <div id="adminSummary" class="summary-grid"><div class="summary-box"><strong>—</strong><span>กำลังโหลดข้อมูลสรุป</span></div></div>
+ <div id="adminArea" class="hidden">
+  <div class="item"><h3>รายการภารกิจและหลักฐานทั้งหมด</h3><div id="adminMissions">กำลังโหลด...</div></div>
+  <div class="item"><h3>คำขอลาหยุด</h3><div id="adminLeaves">กำลังโหลด...</div></div>
+  <div class="item"><h3>รายงานปัญหา</h3><div id="adminIssues">กำลังโหลด...</div></div>
+ </div>
 </div>
 </section>
+
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="เมนูหลัก">
+ <button class="active" data-page="me" onclick="showPage('me')"><span class="nav-icon">👤</span>ฉัน</button>
+ <button data-page="submit" onclick="showPage('submit')"><span class="nav-icon">🔗</span>ลงลิงก์</button>
+ <button data-page="missions" onclick="showPage('missions')"><span class="nav-icon">🎯</span>ภารกิจ</button>
+ <button data-page="proofs" onclick="showPage('proofs')"><span class="nav-icon">📸</span>ส่งงาน</button>
+ <button data-page="owner" onclick="showPage('owner')"><span class="nav-icon">🤝</span>เพื่อนกดงานฉัน</button>
+ <button data-page="admin" class="admin-nav hidden" id="adminNavButton" onclick="showPage('admin')"><span class="nav-icon">🛠️</span>แอดมิน</button>
+</nav>
 </main>
 <footer>REAL MISSION DECEMBER 2026</footer>
 
@@ -158,6 +165,14 @@ function toggleLineEdit(show){
  const open=show===undefined?$('lineEditArea').classList.contains('hidden'):show;
  $('lineEditArea').classList.toggle('hidden',!open);
  if(open)$('editLine').value=currentProfile?.line_name||''
+}
+
+function showPage(name){
+ if(name==='admin'&&currentProfile?.role!=='admin')return;
+ document.querySelectorAll('.page-panel').forEach(el=>el.classList.remove('active'));
+ const page=$('page-'+name);if(page)page.classList.add('active');
+ document.querySelectorAll('#bottomNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===name));
+ window.scrollTo({top:0,behavior:'smooth'});
 }
 
 async function connect(){
@@ -220,9 +235,15 @@ async function enterApp(){
   '\nชื่อ LINE: '+(currentProfile.line_name||'-')+
   '\nสิทธิ์: '+currentProfile.role;
  $('lineDisplay').textContent=currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ LINE';
- $('memberArea').classList.remove('hidden');
- if(currentProfile.role==='admin')$('adminArea').classList.remove('hidden');
- else $('adminArea').classList.add('hidden');
+ $('bottomNav').classList.remove('hidden');
+ if(currentProfile.role==='admin'){
+  $('adminNavButton').classList.remove('hidden');
+  $('adminArea').classList.remove('hidden');
+ }else{
+  $('adminNavButton').classList.add('hidden');
+  $('adminArea').classList.add('hidden');
+ }
+ showPage('me');
  if(!currentProfile.line_name)toggleLineEdit(true);
  await refreshAll();
 }
@@ -248,6 +269,7 @@ async function logout(){
  if(db)await db.auth.signOut();
  currentUser=null;currentProfile=null;
  $('appPanel').classList.add('hidden');
+ $('bottomNav').classList.add('hidden');
  $('authCard').classList.remove('hidden');
  $('connectionCard').classList.remove('hidden');
  showLogin();
@@ -359,7 +381,8 @@ async function loadMemberMissions(){
   .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
   .forEach((m,i)=>clipRanks[m.id]=i+1);
 
- const missionCards=await Promise.all((all||[]).map(async m=>{
+ const peerMissions=(all||[]).filter(m=>m.owner_id!==currentUser.id);
+ const missionCards=await Promise.all(peerMissions.map(async m=>{
   const owner=profileMap[m.owner_id]||{};
   const p=await getProgress(m);
   const isOwner=m.owner_id===currentUser.id;
@@ -1150,6 +1173,49 @@ try{
    </div>`
   ).join('')||'ไม่มีรายงาน';
  }
+ await loadAdminSummary();
+}
+
+async function loadAdminSummary(){
+ const box=$('adminSummary');if(!box||currentProfile?.role!=='admin')return;
+ try{
+  const [profilesRes,missionsRes,proofsRes,leavesRes]=await Promise.all([
+   db.from('profiles').select('id,role'),
+   db.from('missions').select('id,owner_id,mission_date'),
+   db.from('mission_proofs').select('id,mission_id,member_id,status,review_stage,created_at').order('created_at',{ascending:false}),
+   db.from('leave_requests').select('member_id,start_date,end_date,status')
+  ]);
+  for(const r of [profilesRes,missionsRes,proofsRes,leavesRes])if(r.error)throw r.error;
+  const profiles=profilesRes.data||[],missions=missionsRes.data||[],proofs=proofsRes.data||[],leaves=leavesRes.data||[];
+  const dailyMissions=missions.filter(m=>m.mission_date===today());
+  const submitters=new Set(dailyMissions.map(m=>m.owner_id));
+  const latest=new Map();
+  for(const p of proofs){const k=p.mission_id+'_'+p.member_id;if(!latest.has(k))latest.set(k,p)}
+  const approvedCount=[...latest.values()].filter(p=>p.status==='approved'||p.review_stage==='approved').length;
+  const revisionCount=[...latest.values()].filter(p=>p.review_stage==='member_revision'||p.status==='returned').length;
+  const pendingCount=[...latest.values()].filter(p=>p.review_stage==='owner_pending'||p.review_stage==='admin_pending').length;
+  const onLeave=new Set(leaves.filter(l=>l.status==='approved'&&l.start_date<=today()&&l.end_date>=today()).map(l=>l.member_id));
+  let completedMembers=0;
+  for(const member of profiles){
+   if(onLeave.has(member.id))continue;
+   const expected=dailyMissions.filter(m=>m.owner_id!==member.id);
+   if(!expected.length)continue;
+   const done=expected.filter(m=>{const p=latest.get(m.id+'_'+member.id);return p&&(p.status==='approved'||p.review_stage==='approved')}).length;
+   if(done>=expected.length)completedMembers++;
+  }
+  const cards=[
+   ['สมาชิกทั้งหมด',profiles.length],
+   ['สมาชิกส่งคลิปวันนี้',submitters.size],
+   ['สมาชิกทำภารกิจเพื่อนครบ',completedMembers],
+   ['คลิปทั้งหมด',missions.length],
+   ['คลิปที่ส่งวันนี้',dailyMissions.length],
+   ['หลักฐานอนุมัติแล้ว',approvedCount],
+   ['หลักฐานรอแก้ไข',revisionCount],
+   ['หลักฐานรอตรวจ',pendingCount],
+   ['สมาชิกที่ลาอยู่',onLeave.size]
+  ];
+  box.innerHTML=cards.map(([label,value])=>`<div class="summary-box"><strong>${Number(value).toLocaleString('th-TH')}</strong><span>${label}</span></div>`).join('');
+ }catch(e){box.innerHTML=`<div class="status">โหลดสรุปแอดมินไม่สำเร็จ: ${esc(e.message)}</div>`}
 }
 
 async function refreshAll(){

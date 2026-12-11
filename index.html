@@ -54,6 +54,18 @@ main{max-width:900px}
 .summary-box span{font-size:12px;color:#8e705c;line-height:1.4}
 .page-panel .item:first-child{margin-top:0}
 @media(min-width:700px){.bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(900px,100%);border:1px solid #f1d8c4;border-bottom:0;border-radius:18px 18px 0 0}.bottom-nav button{font-size:12px}.summary-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.me-profile-heading{
+  font-size:16px;
+  font-weight:700;
+  color:#9b4b0c;
+  margin:4px 0 3px;
+}
+.me-profile-line{
+  font-size:12px;
+  font-weight:400;
+  color:#98715c;
+  margin-top:3px;
+}
 </style>
 </head>
 <body>
@@ -89,7 +101,11 @@ main{max-width:900px}
 <div class="row" style="align-items:center"><div><h2 style="margin:0">ยินดีต้อนรับ 🍊</h2><div class="small" id="memberInfo"></div></div><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
 
 <div id="page-me" class="page-panel active">
- <div class="page-title">👤 ฉัน</div><p class="page-subtitle">ข้อมูลสมาชิกและการลาหยุด</p>
+ <div class="me-profile-heading">
+  <div id="meUserName">👤 กำลังโหลดชื่อผู้ใช้...</div>
+  <div class="me-profile-line" id="meLineName">LINE: กำลังโหลด...</div>
+</div>
+<p class="page-subtitle">ข้อมูลสมาชิกและการลาหยุด</p>
  <div class="item">
   <div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
   <div id="lineDisplay" class="sub"></div>
@@ -235,6 +251,8 @@ async function enterApp(){
   '\nชื่อ LINE: '+(currentProfile.line_name||'-')+
   '\nสิทธิ์: '+currentProfile.role;
  $('lineDisplay').textContent=currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ LINE';
+ $('meUserName').textContent='👤 '+(currentProfile.display_name||'-');
+$('meLineName').textContent='LINE: '+(currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ');
  $('bottomNav').classList.remove('hidden');
  if(currentProfile.role==='admin'){
   $('adminNavButton').classList.remove('hidden');
@@ -285,6 +303,7 @@ async function saveLine(){
   currentProfile.line_name=line;
   await db.auth.updateUser({data:{line_name:line}});
   $('lineDisplay').textContent=line;
+  $('meLineName').textContent='LINE: '+line;
   $('memberInfo').textContent='ชื่อผู้ใช้: '+currentProfile.display_name+
    '\nชื่อ LINE: '+line+'\nสิทธิ์: '+currentProfile.role;
   toggleLineEdit(false);

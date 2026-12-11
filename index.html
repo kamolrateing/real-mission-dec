@@ -318,25 +318,54 @@ function progressHtml(p){
  ${total>0&&done>=total?'<span class="complete">✓ ครบจำนวนแล้ว</span>':''}`
 }
 
+
 async function loadMemberMissions(){
- const {data:all,error}=await db.from('missions').select('*').order('created_at',{ascending:true}).limit(200);
- if(error){$('allMissions').textContent=error.message;return}
- const {data:mine,error:mineError}=await db.from('missions').select('*').eq('owner_id',currentUser.id).order('created_at',{ascending:false});
+ const {data:all,error}=await db
+  .from('missions')
+  .select('*')
+  .order('created_at',{ascending:true})
+  .limit(200);
+
+ if(error){
+  $('allMissions').textContent=error.message;
+  return;
+ }
+
+ const {data:mine,error:mineError}=await db
+  .from('missions')
+  .select('*')
+  .eq('owner_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
  if(mineError)throw mineError;
- await getProfiles();missionCache={};
+
+ await getProfiles();
+ missionCache={};
+
  (all||[]).forEach(m=>missionCache[m.id]=m);
+ (mine||[]).forEach(m=>missionCache[m.id]=m);
+
  const daily=(all||[]).filter(m=>m.mission_date===today());
- const owners=[...new Map(daily.map(m=>[m.owner_id,m])).values()].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
- const ownerRanks={};owners.forEach((m,i)=>ownerRanks[m.owner_id]=i+1);
+
+ const owners=[
+  ...new Map(daily.map(m=>[m.owner_id,m])).values()
+ ].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+
+ const ownerRanks={};
+ owners.forEach((m,i)=>ownerRanks[m.owner_id]=i+1);
+
  const clipRanks={};
- daily.slice().sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)).forEach((m,i)=>clipRanks[m.id]=i+1);
+ daily.slice()
+  .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
+  .forEach((m,i)=>clipRanks[m.id]=i+1);
 
  const missionCards=await Promise.all((all||[]).map(async m=>{
   const owner=profileMap[m.owner_id]||{};
   const p=await getProgress(m);
   const isOwner=m.owner_id===currentUser.id;
 
-  const {data:myProofs}=await db.from('mission_proofs')
+  const {data:myProofs}=await db
+   .from('mission_proofs')
    .select('id,status,review_stage')
    .eq('mission_id',m.id)
    .eq('member_id',currentUser.id)
@@ -349,14 +378,18 @@ async function loadMemberMissions(){
   return `<div class="item">
    <b>${esc(m.product_name)}</b>
    <span class="pill">${statusText(m.status)}</span>
-   <p>เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
-   · LINE: ${esc(owner.line_name||'-')}<br>
-   วันที่: ${esc(m.mission_date)}
-   ${m.mission_date===today()
-     ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
-     : ''}
+
+   <p>
+    เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
+    · LINE: ${esc(owner.line_name||'-')}<br>
+    วันที่: ${esc(m.mission_date)}
+    ${m.mission_date===today()
+      ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
+      : ''}
    </p>
+
    ${progressHtml(p)}
+
    ${isOwner
      ? '<button disabled class="secondary">คลิปของคุณเอง</button>'
      : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
@@ -378,39 +411,136 @@ async function loadMemberMissions(){
 
  $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
 
- 
-const mineCards=await Promise.all((mine||[]).map(async m=>{
-   const {data:allProofs,error:proofError}=await db
-    .from('mission_proofs')
-    .select('id,member_id,status,review_stage,created_at')
-    .eq('mission_id',m.id)
-    .order('created_at',{ascending:false});
+ const mineCards=await Promise.all((mine||[]).map(async m=>{
+  const {data:allProofs,error:proofError}=await db
+   .from('mission_proofs')
+   .select('id,member_id,status,review_stage,created_at')
+   .eq('mission_id',m.id)
+   .order('created_at',{ascending:false});
 
-   if(proofError)throw proofError;
+  if(proofError)throw proofError;
 
-   // เลือกหลักฐานล่าสุดของสมาชิกแต่ละคน
-   const latestByMember=new Map();
+  // เลือกหลักฐานล่าสุดของสมาชิกแต่ละคน
+  const latestByMember=new Map();
 
-   for(const p of (allProofs||[])){
-    if(!latestByMember.has(p.member_id)){
-     latestByMember.set(p.member_id,p);
-    }
+  for(const p of (allProofs||[])){
+   if(!latestByMember.has(p.member_id)){
+    latestByMember.set(p.member_id,p);
    }
+  }
 
-   // นับเฉพาะหลักฐานที่อนุมัติแล้วเท่านั้น
-   const successCount=Array.from(latestByMember.values())
-    .filter(p=>p.status==='approved'||p.review_stage==='approved')
-    .length;
+  // นับเฉพาะหลักฐานที่อนุมัติแล้วเท่านั้น
+  const successCount=Array.from(latestByMember.values())
+   .filter(p=>p.status==='approved'||p.review_stage==='approved')
+   .length;
 
-   return `<div class="item"><b>${esc(m.product_name)}</b>
-   <p>สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>
-   หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}</p>
-   <p><a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a></p>
-   <p class="small">หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)</p></div>`
+  return `<div class="item">
+   <b>${esc(m.product_name)}</b>
+
+   <p>
+    สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>
+    หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}
+   </p>
+
+   <p>
+    <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a>
+   </p>
+
+   <button type="button"
+    class="secondary"
+    onclick="editMission('${m.id}')">
+    ✏️ แก้ไขชื่อสินค้า / ลิงก์คลิป
+   </button>
+
+   <p class="small">
+    หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)
+   </p>
+
+   <p class="small">
+    หมายเหตุ: แก้ไขได้ก่อนมีสมาชิกเริ่มภารกิจเท่านั้น
+   </p>
+  </div>`;
  }));
 
-$('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ'
+ $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ';
 }
+
+async function editMission(id){
+ const mission=missionCache[id];
+
+ if(!mission){
+  alert('ไม่พบข้อมูลคลิป กรุณารีเฟรชหน้าเว็บ');
+  return;
+ }
+
+ if(mission.owner_id!==currentUser.id){
+  alert('คุณไม่มีสิทธิ์แก้ไขคลิปนี้');
+  return;
+ }
+
+ const newProduct=prompt(
+  'แก้ไขชื่อสินค้า',
+  mission.product_name||''
+ );
+
+ if(newProduct===null)return;
+
+ const productName=newProduct.trim();
+
+ if(!productName){
+  alert('กรุณากรอกชื่อสินค้า');
+  return;
+ }
+
+ const newUrl=prompt(
+  'แก้ไขลิงก์คลิป',
+  mission.reel_url||''
+ );
+
+ if(newUrl===null)return;
+
+ const reelUrl=newUrl.trim();
+
+ if(!/^https?:\/\/\S+$/i.test(reelUrl)){
+  alert('ลิงก์คลิปไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
+  return;
+ }
+
+ if(
+  productName===mission.product_name &&
+  reelUrl===mission.reel_url
+ ){
+  alert('ไม่มีข้อมูลที่เปลี่ยนแปลง');
+  return;
+ }
+
+ if(!confirm('ยืนยันการแก้ไขชื่อสินค้าและลิงก์คลิปหรือไม่?')){
+  return;
+ }
+
+ try{
+  const {error}=await db.rpc('rm_owner_edit_mission',{
+   p_mission_id:id,
+   p_product_name:productName,
+   p_reel_url:reelUrl
+  });
+
+  if(error)throw error;
+
+  alert('แก้ไขคลิปเรียบร้อยแล้ว 🧡');
+
+  await refreshAll();
+
+ }catch(e){
+  console.error('แก้ไขคลิปไม่สำเร็จ:',e);
+
+  alert(
+   'ไม่สามารถแก้ไขคลิปได้\n\n'+
+   (e.message||'เกิดข้อผิดพลาด กรุณาลองใหม่')
+  );
+ }
+}
+
 
 async function signedProofUrl(path){
  if(/^https?:\/\//i.test(path))return path;

@@ -465,6 +465,7 @@ async function loadMemberMissions(){
  $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ';
 }
 
+
 async function editMission(id){
  const mission=missionCache[id];
 
@@ -478,67 +479,220 @@ async function editMission(id){
   return;
  }
 
- const newProduct=prompt(
-  'แก้ไขชื่อสินค้า',
-  mission.product_name||''
- );
+ document.getElementById('editMissionModal')?.remove();
 
- if(newProduct===null)return;
+ document.body.insertAdjacentHTML('beforeend',`
+  <div id="editMissionModal" style="
+   position:fixed;
+   inset:0;
+   z-index:99999;
+   background:rgba(55,35,45,.48);
+   backdrop-filter:blur(5px);
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   padding:18px;
+  ">
+   <div style="
+    width:100%;
+    max-width:440px;
+    background:linear-gradient(145deg,#fffafd,#fff8f2);
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 18px 60px rgba(80,40,60,.22);
+    border:1px solid white;
+    animation:editMissionPop .22s ease;
+   ">
+    <div style="text-align:center;margin-bottom:22px">
+     <div style="
+      width:58px;height:58px;
+      margin:0 auto 12px;
+      border-radius:20px;
+      background:#ffe6f0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+     ">📝</div>
 
- const productName=newProduct.trim();
+     <div style="font-size:21px;font-weight:800;color:#a34f79">
+      แก้ไขภารกิจของฉัน
+     </div>
+     <div style="font-size:13px;color:#9b8290;margin-top:6px">
+      ปรับข้อมูลสินค้าและลิงก์คลิปให้ถูกต้อง
+     </div>
+    </div>
 
- if(!productName){
-  alert('กรุณากรอกชื่อสินค้า');
-  return;
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🛍️ ชื่อสินค้า
+    </label>
+
+    <input id="editMissionProduct" type="text"
+     placeholder="กรอกชื่อสินค้า"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:15px;
+      outline:none;margin-bottom:17px;
+     ">
+
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🔗 ลิงก์คลิป
+    </label>
+
+    <input id="editMissionUrl" type="url"
+     placeholder="วางลิงก์คลิปที่นี่"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:14px;
+      outline:none;margin-bottom:12px;
+     ">
+
+    <div style="
+     background:#fff0f5;padding:11px 13px;
+     border-radius:12px;color:#a66b85;
+     font-size:12px;line-height:1.6;
+     margin-bottom:17px;
+    ">
+     💗 แก้ไขได้เฉพาะก่อนมีสมาชิกเริ่มทำภารกิจ
+    </div>
+
+    <div id="editMissionMessage"
+     style="font-size:13px;margin-bottom:12px;text-align:center">
+    </div>
+
+    <div style="display:flex;gap:10px">
+     <button type="button" id="editMissionCancel"
+      style="
+       flex:1;padding:13px 8px;
+       border:1px solid #f0d5e2;
+       border-radius:13px;background:white;
+       color:#98758a;font-weight:700;cursor:pointer;
+      ">
+      ยกเลิก
+     </button>
+
+     <button type="button" id="editMissionSave"
+      style="
+       flex:1.5;padding:13px 8px;
+       border:0;border-radius:13px;
+       background:linear-gradient(135deg,#ed8bb5,#c77caf);
+       color:white;font-weight:700;font-size:15px;
+       box-shadow:0 5px 13px rgba(199,124,175,.25);
+       cursor:pointer;
+      ">
+      💗 บันทึกข้อมูล
+     </button>
+    </div>
+   </div>
+  </div>
+
+  <style>
+   @keyframes editMissionPop{
+    from{opacity:0;transform:translateY(15px) scale(.96)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+   }
+   #editMissionModal input:focus{
+    border-color:#df91b8 !important;
+    box-shadow:0 0 0 3px rgba(223,145,184,.13);
+   }
+   #editMissionModal button:active{
+    transform:scale(.98);
+   }
+  </style>
+ `);
+
+ const modal=document.getElementById('editMissionModal');
+ const productInput=document.getElementById('editMissionProduct');
+ const urlInput=document.getElementById('editMissionUrl');
+ const saveButton=document.getElementById('editMissionSave');
+ const cancelButton=document.getElementById('editMissionCancel');
+ const message=document.getElementById('editMissionMessage');
+
+ productInput.value=mission.product_name||'';
+ urlInput.value=mission.reel_url||'';
+
+ function closeModal(){
+  modal.remove();
  }
 
- const newUrl=prompt(
-  'แก้ไขลิงก์คลิป',
-  mission.reel_url||''
- );
+ cancelButton.addEventListener('click',closeModal);
 
- if(newUrl===null)return;
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)closeModal();
+ });
 
- const reelUrl=newUrl.trim();
+ productInput.focus();
 
- if(!/^https?:\/\/\S+$/i.test(reelUrl)){
-  alert('ลิงก์คลิปไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง');
-  return;
- }
+ saveButton.addEventListener('click',async()=>{
+  const productName=productInput.value.trim();
+  const reelUrl=urlInput.value.trim();
 
- if(
-  productName===mission.product_name &&
-  reelUrl===mission.reel_url
- ){
-  alert('ไม่มีข้อมูลที่เปลี่ยนแปลง');
-  return;
- }
+  if(!productName){
+   message.style.color='#d35475';
+   message.textContent='กรุณากรอกชื่อสินค้า';
+   productInput.focus();
+   return;
+  }
 
- if(!confirm('ยืนยันการแก้ไขชื่อสินค้าและลิงก์คลิปหรือไม่?')){
-  return;
- }
+  if(!/^https?:\/\/\S+$/i.test(reelUrl)){
+   message.style.color='#d35475';
+   message.textContent='กรุณาตรวจสอบลิงก์คลิปอีกครั้ง';
+   urlInput.focus();
+   return;
+  }
 
- try{
-  const {error}=await db.rpc('rm_owner_edit_mission',{
-   p_mission_id:id,
-   p_product_name:productName,
-   p_reel_url:reelUrl
-  });
+  if(
+   productName===mission.product_name &&
+   reelUrl===mission.reel_url
+  ){
+   message.style.color='#98758a';
+   message.textContent='ยังไม่มีข้อมูลที่เปลี่ยนแปลง';
+   return;
+  }
 
-  if(error)throw error;
+  saveButton.disabled=true;
+  cancelButton.disabled=true;
+  saveButton.textContent='กำลังบันทึก...';
+  saveButton.style.opacity='.7';
 
-  alert('แก้ไขคลิปเรียบร้อยแล้ว 🧡');
+  try{
+   const {error}=await db.rpc('rm_owner_edit_mission',{
+    p_mission_id:id,
+    p_product_name:productName,
+    p_reel_url:reelUrl
+   });
 
-  await refreshAll();
+   if(error)throw error;
 
- }catch(e){
-  console.error('แก้ไขคลิปไม่สำเร็จ:',e);
+   message.style.color='#249b62';
+   message.textContent='✓ บันทึกข้อมูลเรียบร้อยแล้ว';
 
-  alert(
-   'ไม่สามารถแก้ไขคลิปได้\n\n'+
-   (e.message||'เกิดข้อผิดพลาด กรุณาลองใหม่')
-  );
- }
+   missionCache[id].product_name=productName;
+   missionCache[id].reel_url=reelUrl;
+
+   setTimeout(async()=>{
+    closeModal();
+    await refreshAll();
+   },700);
+
+  }catch(e){
+   console.error('แก้ไขคลิปไม่สำเร็จ:',e);
+
+   message.style.color='#d35475';
+   message.textContent=e.message||'บันทึกไม่สำเร็จ กรุณาลองใหม่';
+
+   saveButton.disabled=false;
+   cancelButton.disabled=false;
+   saveButton.textContent='💗 บันทึกข้อมูล';
+   saveButton.style.opacity='1';
+  }
+ });
 }
 
 

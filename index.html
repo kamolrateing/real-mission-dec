@@ -110,7 +110,32 @@ main{max-width:900px}
   <div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
   <div id="lineDisplay" class="sub"></div>
   <div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div>
- </div>
+ </div> 
+  
+<div class="item">
+  <h3>🔐 เปลี่ยนชื่อผู้ใช้เข้าสู่ระบบ</h3>
+  <p class="sub">ชื่อผู้ใช้ปัจจุบันของคุณ</p>
+  <div id="currentLoginName" style="font-weight:bold;color:#b95712;font-size:17px;margin:8px 0">-</div>
+
+  <input id="newLoginUsername" placeholder="ชื่อผู้ใช้ใหม่ ภาษาอังกฤษ" autocomplete="off">
+
+  <input id="changeUsernamePin" type="password"
+    inputmode="numeric" maxlength="4"
+    placeholder="กรอก PIN ปัจจุบัน 4 หลัก"
+    autocomplete="off">
+
+  <p class="warning">
+    เปลี่ยนชื่อผู้ใช้ได้ทุก 7 วันเท่านั้น และต้องไม่มีภารกิจหรือหลักฐานใด ๆ ค้างอยู่ก่อนเปลี่ยนชื่อ
+    เมื่อเปลี่ยนสำเร็จ ระบบจะออกจากระบบเพื่อให้เข้าสู่ระบบด้วยชื่อใหม่
+  </p>
+
+  <button type="button" onclick="changeUsername()">
+    🔄 ยืนยันเปลี่ยนชื่อผู้ใช้
+  </button>
+
+  <div id="changeUsernameStatus" class="status hidden"></div>
+</div>
+
  <div class="item"><h3>ขอลาหยุด</h3><label>วันที่เริ่ม</label><input type="date" id="leaveStart"><label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd"><textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea><button onclick="requestLeave()">ส่งคำขอลา</button></div>
 </div>
 

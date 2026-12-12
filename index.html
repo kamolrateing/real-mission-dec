@@ -338,6 +338,8 @@ async function saveLine(){
 }
 
 function orangePopup({
+
+function orangePopup({
   title = 'แจ้งเตือน 🍊',
   message = '',
   confirmText = 'ตกลง',
@@ -349,7 +351,6 @@ function orangePopup({
 
     const overlay = document.createElement('div');
     overlay.id = 'orangePopupModal';
-
     overlay.style.cssText = `
       position:fixed;inset:0;z-index:100000;
       display:flex;align-items:center;justify-content:center;
@@ -359,27 +360,36 @@ function orangePopup({
 
     const panel = document.createElement('div');
     panel.style.cssText = `
-     position:relative;
+      position:relative;
       width:100%;max-width:380px;padding:25px 22px;
       background:linear-gradient(145deg,#fffdf8,#fff0dc);
       border:2px solid #ffd3a3;border-radius:26px;
       box-shadow:0 18px 55px rgba(120,65,15,.25);
       text-align:center;animation:orangePopIn .22s ease;
     `;
+
+    const close = (value) => {
+      overlay.remove();
+      resolve(value);
+    };
+
     const closeX = document.createElement('button');
     closeX.type = 'button';
     closeX.textContent = '×';
+    closeX.setAttribute('aria-label', 'ปิดหน้าต่าง');
     closeX.style.cssText = `
-      position:absolute;top:10px;right:14px;
-      width:34px;height:34px;border:0;
-      border-radius:50%;background:#fff0dc;
-      color:#c45b16;font-size:27px;font-weight:bold;
-      cursor:pointer;line-height:1;
+      position:absolute;top:12px;right:12px;
+      width:34px;height:34px;
+      display:flex;align-items:center;justify-content:center;
+      border:0;border-radius:50%;
+      background:#fff0dc;color:#c45b16;
+      font-size:26px;font-weight:bold;
+      cursor:pointer;padding:0;line-height:1;
     `;
     closeX.onclick = () => close(false);
+
     const heading = document.createElement('div');
-    heading.style.cssText =
-      'font-size:54px;margin-bottom:8px;';
+    heading.style.cssText = 'font-size:54px;margin-bottom:8px;';
     heading.textContent = icon;
 
     const titleEl = document.createElement('div');
@@ -388,59 +398,57 @@ function orangePopup({
     titleEl.textContent = title;
 
     const messageEl = document.createElement('div');
-   messageEl.style.cssText = `
-  font-size:15px;
-  line-height:2;
-  color:#4b2b18;
-  font-weight:600;
-  white-space:pre-line;
-  margin-bottom:24px;
-  text-shadow:0 0.3px 0 rgba(75,43,24,.15);
-`;
-    if (Array.isArray(message)) {
-  message.forEach(item => {
-    const line = document.createElement('div');
-    line.textContent = item.text;
-    line.style.cssText = `
-      color:${item.color || '#4b2b18'};
-      font-weight:${item.weight || '600'};
-      font-size:${item.size || '15px'};
-      margin:${item.margin || '0'};
-      ${item.highlight ? 'background:#fff0df;padding:8px 12px;border-radius:12px;' : ''}
+    messageEl.style.cssText = `
+      font-size:15px;line-height:2;color:#4b2b18;
+      font-weight:600;white-space:pre-line;
+      margin-bottom:24px;
+      text-shadow:0 0.3px 0 rgba(75,43,24,.15);
     `;
-    messageEl.appendChild(line);
-  });
-} else {
-  messageEl.textContent = message;
-}
+
+    if (Array.isArray(message)) {
+      message.forEach(item => {
+        const line = document.createElement('div');
+        line.textContent = item.text;
+        line.style.cssText = `
+          color:${item.color || '#4b2b18'};
+          font-weight:${item.weight || '600'};
+          font-size:${item.size || '15px'};
+          margin:${item.margin || '0'};
+          ${item.highlight ? 'background:#fff0df;padding:8px 12px;border-radius:12px;' : ''}
+        `;
+        messageEl.appendChild(line);
+      });
+    } else {
+      messageEl.textContent = message;
+    }
 
     const buttons = document.createElement('div');
-    buttons.style.cssText =
-      'display:flex;gap:9px;justify-content:center;';
-
-    const close = (value) => {
-      overlay.remove();
-      resolve(value);
-    };
+    buttons.style.cssText = `
+      display:flex;gap:9px;width:100%;
+      justify-content:center;align-items:stretch;
+    `;
 
     if (cancelText) {
       const cancel = document.createElement('button');
+      cancel.type = 'button';
       cancel.textContent = cancelText;
       cancel.style.cssText = `
-        flex:1;background:#fff;color:#a65a20;
+        flex:1;min-width:0;background:#fff;color:#a65a20;
         border:1px solid #f3c99f;border-radius:13px;
-        padding:13px 8px;font-weight:bold;
+        padding:13px 8px;font-weight:bold;cursor:pointer;
       `;
       cancel.onclick = () => close(false);
       buttons.appendChild(cancel);
     }
 
     const confirm = document.createElement('button');
+    confirm.type = 'button';
     confirm.textContent = confirmText;
     confirm.style.cssText = `
-      flex:1;background:linear-gradient(135deg,#ff9b35,#f47716);
+      flex:1;min-width:0;
+      background:linear-gradient(135deg,#ff9b35,#f47716);
       color:white;border:0;border-radius:13px;
-      padding:13px 8px;font-weight:bold;
+      padding:13px 8px;font-weight:bold;cursor:pointer;
       box-shadow:0 5px 12px rgba(244,119,22,.25);
     `;
     confirm.onclick = () => close(true);
@@ -451,6 +459,7 @@ function orangePopup({
     document.body.appendChild(overlay);
   });
 }
+
 
 const orangePopStyle = document.createElement('style');
 orangePopStyle.textContent = `

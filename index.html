@@ -386,7 +386,22 @@ function orangePopup({
   margin-bottom:24px;
   text-shadow:0 0.3px 0 rgba(75,43,24,.15);
 `;
-    messageEl.textContent = message;
+    if (Array.isArray(message)) {
+  message.forEach(item => {
+    const line = document.createElement('div');
+    line.textContent = item.text;
+    line.style.cssText = `
+      color:${item.color || '#4b2b18'};
+      font-weight:${item.weight || '600'};
+      font-size:${item.size || '15px'};
+      margin:${item.margin || '0'};
+      ${item.highlight ? 'background:#fff0df;padding:8px 12px;border-radius:12px;' : ''}
+    `;
+    messageEl.appendChild(line);
+  });
+} else {
+  messageEl.textContent = message;
+}
 
     const buttons = document.createElement('div');
     buttons.style.cssText =
@@ -484,16 +499,19 @@ async function changeUsername() {
   const confirmed = await orangePopup({
     title: 'ยืนยันเปลี่ยนชื่อไหมจ๊ะ? 🍊',
     icon: '🧡',
-    message:
-  `ชื่อผู้ใช้เดิม\n${oldName}\n\n` +
-  `ชื่อผู้ใช้ใหม่\n${newName}\n\n` +
-  'เมื่อยืนยันแล้วจะเปลี่ยนชื่อเข้าสู่ระบบจริง\n' +
-  'และระบบจะออกจากระบบให้เข้าสู่ระบบใหม่\n\n' +
-  'ตรวจสอบชื่อให้ถูกต้องก่อนกดยืนยันนะจ๊ะ\n\n' +
-  '📢 หลังเปลี่ยนชื่อแล้ว อย่าลืมแจ้งแอดมินในกลุ่มด้วยนะคะ 🧡',
-    confirmText: 'ยืนยันเปลี่ยนชื่อ',
-    cancelText: 'ขอตรวจสอบก่อน'
-  });
+   message: [
+  {text:'ชื่อผู้ใช้เดิม', color:'#9f1239', weight:'800'},
+  {text:oldName, color:'#be123c', weight:'900', size:'18px', highlight:true, margin:'5px 0 15px'},
+
+  {text:'ชื่อผู้ใช้ใหม่', color:'#166534', weight:'800'},
+  {text:'✨ '+newName+' ✨', color:'#15803d', weight:'900', size:'19px', highlight:true, margin:'5px 0 15px'},
+
+  {text:'เมื่อยืนยันแล้วจะเปลี่ยนชื่อเข้าสู่ระบบจริง', color:'#4b2b18'},
+  {text:'และระบบจะออกจากระบบให้เข้าสู่ระบบใหม่', color:'#4b2b18'},
+  {text:'ตรวจสอบชื่อให้ถูกต้องก่อนกดยืนยันนะจ๊ะ', color:'#4b2b18', margin:'8px 0 12px'},
+
+  {text:'📢 หลังเปลี่ยนชื่อแล้ว อย่าลืมแจ้งแอดมินในกลุ่มด้วยนะคะ 🧡', color:'#ea580c', weight:'900', size:'14px', highlight:true, margin:'8px 0 0'}
+],
 
   if (!confirmed) return;
 

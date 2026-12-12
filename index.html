@@ -377,8 +377,15 @@ function orangePopup({
     titleEl.textContent = title;
 
     const messageEl = document.createElement('div');
-    messageEl.style.cssText =
-      'font-size:14px;line-height:1.8;color:#79502f;white-space:pre-line;margin-bottom:22px;';
+   messageEl.style.cssText = `
+  font-size:15px;
+  line-height:2;
+  color:#4b2b18;
+  font-weight:600;
+  white-space:pre-line;
+  margin-bottom:24px;
+  text-shadow:0 0.3px 0 rgba(75,43,24,.15);
+`;
     messageEl.textContent = message;
 
     const buttons = document.createElement('div');

@@ -517,7 +517,9 @@ async function changeUsername() {
   const confirmed = await orangePopup({
     title: 'ยืนยันเปลี่ยนชื่อไหมจ๊ะ? 🍊',
     icon: '🧡',
-   message: [
+   cancelText: 'ตรวจสอบอีกครั้ง',
+    confirmText: 'ยืนยันเปลี่ยนชื่อ',
+    message: [ 
   {text:'ชื่อผู้ใช้เดิม', color:'#9f1239', weight:'800'},
   {text:oldName, color:'#be123c', weight:'900', size:'18px', highlight:true, margin:'5px 0 15px'},
 

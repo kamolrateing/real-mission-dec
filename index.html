@@ -337,65 +337,178 @@ async function saveLine(){
  }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
 }
 
+function orangePopup({
+  title = 'แจ้งเตือน 🍊',
+  message = '',
+  confirmText = 'ตกลง',
+  cancelText = '',
+  icon = '🍊'
+}) {
+  return new Promise(resolve => {
+    document.getElementById('orangePopupModal')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'orangePopupModal';
+
+    overlay.style.cssText = `
+      position:fixed;inset:0;z-index:100000;
+      display:flex;align-items:center;justify-content:center;
+      padding:20px;background:rgba(70,35,10,.48);
+      backdrop-filter:blur(5px);
+    `;
+
+    const panel = document.createElement('div');
+    panel.style.cssText = `
+      width:100%;max-width:380px;padding:25px 22px;
+      background:linear-gradient(145deg,#fffdf8,#fff0dc);
+      border:2px solid #ffd3a3;border-radius:26px;
+      box-shadow:0 18px 55px rgba(120,65,15,.25);
+      text-align:center;animation:orangePopIn .22s ease;
+    `;
+
+    const heading = document.createElement('div');
+    heading.style.cssText =
+      'font-size:54px;margin-bottom:8px;';
+    heading.textContent = icon;
+
+    const titleEl = document.createElement('div');
+    titleEl.style.cssText =
+      'font-size:20px;font-weight:800;color:#a94b08;margin-bottom:10px;';
+    titleEl.textContent = title;
+
+    const messageEl = document.createElement('div');
+    messageEl.style.cssText =
+      'font-size:14px;line-height:1.8;color:#79502f;white-space:pre-line;margin-bottom:22px;';
+    messageEl.textContent = message;
+
+    const buttons = document.createElement('div');
+    buttons.style.cssText =
+      'display:flex;gap:9px;justify-content:center;';
+
+    const close = (value) => {
+      overlay.remove();
+      resolve(value);
+    };
+
+    if (cancelText) {
+      const cancel = document.createElement('button');
+      cancel.textContent = cancelText;
+      cancel.style.cssText = `
+        flex:1;background:#fff;color:#a65a20;
+        border:1px solid #f3c99f;border-radius:13px;
+        padding:13px 8px;font-weight:bold;
+      `;
+      cancel.onclick = () => close(false);
+      buttons.appendChild(cancel);
+    }
+
+    const confirm = document.createElement('button');
+    confirm.textContent = confirmText;
+    confirm.style.cssText = `
+      flex:1;background:linear-gradient(135deg,#ff9b35,#f47716);
+      color:white;border:0;border-radius:13px;
+      padding:13px 8px;font-weight:bold;
+      box-shadow:0 5px 12px rgba(244,119,22,.25);
+    `;
+    confirm.onclick = () => close(true);
+    buttons.appendChild(confirm);
+
+    panel.append(heading, titleEl, messageEl, buttons);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+  });
+}
+
+const orangePopStyle = document.createElement('style');
+orangePopStyle.textContent = `
+@keyframes orangePopIn {
+  from {opacity:0;transform:translateY(15px) scale(.94)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+`;
+document.head.appendChild(orangePopStyle);
+
+
 async function changeUsername() {
-  const status = document.getElementById('changeUsernameStatus');
   const newNameInput = document.getElementById('newLoginUsername');
   const pinInput = document.getElementById('changeUsernamePin');
+  const status = document.getElementById('changeUsernameStatus');
 
   const newName = newNameInput?.value.trim().toLowerCase();
   const pin = pinInput?.value.trim();
 
-  const showMessage = (message, isError = true) => {
-    if (!status) {
-      alert(message);
-      return;
+  const showMessage = async (message, isError = true) => {
+    if (status) {
+      status.textContent = message;
+      status.classList.remove('hidden');
+      status.style.display = 'block';
+      status.style.color = isError ? '#dc2626' : '#15803d';
     }
-    status.textContent = message;
-    status.classList.remove('hidden');
-    status.style.color = isError ? '#dc2626' : '#15803d';
-    status.style.display = 'block';
-    alert(message);
+
+    await orangePopup({
+      title: isError ? 'ตรวจสอบอีกนิดนะ 🍊' : 'เรียบร้อยแล้ว 💛',
+      message,
+      icon: isError ? '🍊' : '🌟'
+    });
   };
 
   if (!newName) {
-    showMessage('กรุณากรอกชื่อผู้ใช้ใหม่');
+    await showMessage('กรุณากรอกชื่อผู้ใช้ใหม่');
     return;
   }
 
   if (!/^[a-z0-9._-]{3,30}$/.test(newName)) {
-    showMessage('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 และ . _ - ความยาว 3-30 ตัว');
+    await showMessage('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 และ . _ - ความยาว 3-30 ตัว');
     return;
   }
 
   if (!/^\d{4}$/.test(pin)) {
-    showMessage('กรุณากรอก PIN ปัจจุบันให้ครบ 4 หลัก');
+    await showMessage('กรุณากรอก PIN ปัจจุบันให้ครบ 4 หลัก');
     return;
   }
 
   if (newName === currentProfile?.display_name?.toLowerCase()) {
-    showMessage('ชื่อใหม่ต้องไม่ซ้ำกับชื่อผู้ใช้ปัจจุบัน');
+    await showMessage('ชื่อใหม่ต้องไม่ซ้ำกับชื่อผู้ใช้ปัจจุบัน');
     return;
   }
 
-  if (!confirm('ยืนยันเปลี่ยนชื่อผู้ใช้เข้าสู่ระบบใช่ไหม?')) return;
+  const oldName = currentProfile?.display_name || '-';
+
+  const confirmed = await orangePopup({
+    title: 'ยืนยันเปลี่ยนชื่อไหมจ๊ะ? 🍊',
+    icon: '🧡',
+    message:
+      `ชื่อผู้ใช้เดิม\n${oldName}\n\n` +
+      `ชื่อผู้ใช้ใหม่\n${newName}\n\n` +
+      'เมื่อยืนยันแล้วจะเปลี่ยนชื่อเข้าสู่ระบบจริง\n' +
+      'และระบบจะออกจากระบบให้เข้าสู่ระบบใหม่\n\n' +
+      'ตรวจสอบชื่อให้ถูกต้องก่อนกดยืนยันนะจ๊ะ',
+    confirmText: 'ยืนยันเปลี่ยนชื่อ',
+    cancelText: 'ขอตรวจสอบก่อน'
+  });
+
+  if (!confirmed) return;
+
+  const button = document.querySelector(
+    '#page-me button[onclick="changeUsername()"]'
+  );
 
   try {
-    const { data: { session }, error: sessionError } =
-      await db.auth.getSession();
-
-    if (sessionError) throw sessionError;
-    if (!session) {
-      showMessage('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');
-      return;
-    }
-
-    const button = document.querySelector(
-      '#page-me button[onclick="changeUsername()"]'
-    );
-
     if (button) {
       button.disabled = true;
-      button.textContent = 'กำลังเปลี่ยนชื่อ...';
+      button.textContent = '🍊 กำลังเปลี่ยนชื่อ...';
+    }
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+      await showMessage('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');
+      return;
     }
 
     const response = await fetch(
@@ -418,27 +531,42 @@ async function changeUsername() {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      showMessage(result.error || 'เปลี่ยนชื่อไม่สำเร็จ กรุณาลองใหม่');
+      await showMessage(
+        result.error || 'เปลี่ยนชื่อไม่สำเร็จ กรุณาลองใหม่'
+      );
       return;
     }
 
-    alert('เปลี่ยนชื่อผู้ใช้สำเร็จแล้ว กรุณาเข้าสู่ระบบด้วยชื่อใหม่');
+    if (newNameInput) newNameInput.value = '';
+    if (pinInput) pinInput.value = '';
+
+   await orangePopup({
+  title: 'เปลี่ยนชื่อสำเร็จแล้ว! 🎉',
+  icon: '🍊',
+  message:
+    `ชื่อผู้ใช้ใหม่ของคุณคือ\n${newName}\n\n` +
+    'กรุณาเข้าสู่ระบบใหม่ด้วยชื่อผู้ใช้นี้และ PIN เดิมนะจ๊ะ\n\n' +
+    '📢 เปลี่ยนชื่อแล้วอย่าลืมแจ้งแอดมินในกลุ่มด้วยนะคะ 🧡',
+  confirmText: 'ตกลง ไปเข้าสู่ระบบใหม่'
+});
+
     await db.auth.signOut();
     location.reload();
 
   } catch (error) {
     console.error('changeUsername error:', error);
-    showMessage(error.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
-  } finally {
-    const button = document.querySelector(
-      '#page-me button[onclick="changeUsername()"]'
+    await showMessage(
+      error.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่'
     );
+
+  } finally {
     if (button) {
       button.disabled = false;
       button.textContent = '🔄 ยืนยันเปลี่ยนชื่อผู้ใช้';
     }
   }
 }
+
 
 async function getProfiles(){
  const {data,error}=await db.from('profiles').select('id,display_name,line_name,role');

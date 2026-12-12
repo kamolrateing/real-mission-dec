@@ -277,6 +277,7 @@ async function enterApp(){
   '\nสิทธิ์: '+currentProfile.role;
  $('lineDisplay').textContent=currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ LINE';
  $('meUserName').textContent='👤 '+(currentProfile.display_name||'-');
+ $('currentLoginName').textContent=currentProfile.display_name||'-';
 $('meLineName').textContent='LINE: '+(currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ');
  $('bottomNav').classList.remove('hidden');
  if(currentProfile.role==='admin'){
@@ -334,6 +335,109 @@ async function saveLine(){
   toggleLineEdit(false);
   alert('บันทึกชื่อ LINE แล้ว')
  }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
+}
+
+async function changeUsername() {
+  const status = document.getElementById('changeUsernameStatus');
+  const newNameInput = document.getElementById('newLoginUsername');
+  const pinInput = document.getElementById('changeUsernamePin');
+
+  const newName = newNameInput?.value.trim().toLowerCase();
+  const pin = pinInput?.value.trim();
+
+  const showMessage = (message, isError = true) => {
+    if (!status) {
+      alert(message);
+      return;
+    }
+    status.textContent = message;
+    status.classList.remove('hidden');
+    status.style.color = isError ? '#dc2626' : '#15803d';
+    status.style.display = 'block';
+    alert(message);
+  };
+
+  if (!newName) {
+    showMessage('กรุณากรอกชื่อผู้ใช้ใหม่');
+    return;
+  }
+
+  if (!/^[a-z0-9._-]{3,30}$/.test(newName)) {
+    showMessage('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 และ . _ - ความยาว 3-30 ตัว');
+    return;
+  }
+
+  if (!/^\d{4}$/.test(pin)) {
+    showMessage('กรุณากรอก PIN ปัจจุบันให้ครบ 4 หลัก');
+    return;
+  }
+
+  if (newName === currentProfile?.display_name?.toLowerCase()) {
+    showMessage('ชื่อใหม่ต้องไม่ซ้ำกับชื่อผู้ใช้ปัจจุบัน');
+    return;
+  }
+
+  if (!confirm('ยืนยันเปลี่ยนชื่อผู้ใช้เข้าสู่ระบบใช่ไหม?')) return;
+
+  try {
+    const { data: { session }, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+    if (!session) {
+      showMessage('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');
+      return;
+    }
+
+    const button = document.querySelector(
+      '#page-me button[onclick="changeUsername()"]'
+    );
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = 'กำลังเปลี่ยนชื่อ...';
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/account-security`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: 'change_username',
+          new_username: newName,
+          pin: pin
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      showMessage(result.error || 'เปลี่ยนชื่อไม่สำเร็จ กรุณาลองใหม่');
+      return;
+    }
+
+    alert('เปลี่ยนชื่อผู้ใช้สำเร็จแล้ว กรุณาเข้าสู่ระบบด้วยชื่อใหม่');
+    await db.auth.signOut();
+    location.reload();
+
+  } catch (error) {
+    console.error('changeUsername error:', error);
+    showMessage(error.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่');
+  } finally {
+    const button = document.querySelector(
+      '#page-me button[onclick="changeUsername()"]'
+    );
+    if (button) {
+      button.disabled = false;
+      button.textContent = '🔄 ยืนยันเปลี่ยนชื่อผู้ใช้';
+    }
+  }
 }
 
 async function getProfiles(){

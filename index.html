@@ -359,13 +359,24 @@ function orangePopup({
 
     const panel = document.createElement('div');
     panel.style.cssText = `
+     position:relative;
       width:100%;max-width:380px;padding:25px 22px;
       background:linear-gradient(145deg,#fffdf8,#fff0dc);
       border:2px solid #ffd3a3;border-radius:26px;
       box-shadow:0 18px 55px rgba(120,65,15,.25);
       text-align:center;animation:orangePopIn .22s ease;
     `;
-
+    const closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.textContent = '×';
+    closeX.style.cssText = `
+      position:absolute;top:10px;right:14px;
+      width:34px;height:34px;border:0;
+      border-radius:50%;background:#fff0dc;
+      color:#c45b16;font-size:27px;font-weight:bold;
+      cursor:pointer;line-height:1;
+    `;
+    closeX.onclick = () => close(false);
     const heading = document.createElement('div');
     heading.style.cssText =
       'font-size:54px;margin-bottom:8px;';
@@ -435,7 +446,7 @@ function orangePopup({
     confirm.onclick = () => close(true);
     buttons.appendChild(confirm);
 
-    panel.append(heading, titleEl, messageEl, buttons);
+    panel.append(closeX, heading, titleEl, messageEl, buttons);
     overlay.appendChild(panel);
     document.body.appendChild(overlay);
   });

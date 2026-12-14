@@ -145,6 +145,12 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   -webkit-box-shadow:0 0 0 1000px #fff9ef inset!important;
   border-radius:999px!important;
 } 
+  /* ขยับเฉพาะกรอบช่องกรอกทั้ง 2 ช่อง ไม่กระทบปุ่มเข้าสู่ระบบ */
+#loginForm .login-name-input,
+#loginForm .login-pin-input {
+  transform: translateX(14px) !important;
+  width: calc(100% - 14px) !important;
+}
 </style>
 </head>
 <body>

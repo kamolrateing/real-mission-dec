@@ -445,6 +445,48 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   text-overflow: ellipsis;
 }
 
+/* FINAL - ข้อความชื่อคลิปและเจ้าของคลิป */
+.proof-modal-details {
+  position: absolute !important;
+  left: 29% !important;
+  top: 35% !important;
+  width: 56% !important;
+  height: 11% !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+  gap: 4px !important;
+
+  padding: 2px 4px !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+
+  color: #6825a1 !important;
+  font-size: clamp(10px, 2.8vw, 12px) !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  text-align: left !important;
+  text-shadow: none !important;
+  overflow: hidden !important;
+}
+
+.proof-modal-details div {
+  width: 100% !important;
+  color: #6825a1 !important;
+  font-size: inherit !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  text-shadow: none !important;
+  -webkit-text-stroke: 0 !important;
+}
+
 </style>
 </head>
 <body>

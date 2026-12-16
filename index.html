@@ -65,3 +65,575 @@ main{max-width:900px}
   color:#98715c;
   margin-top:3px;
 }
+
+/* หน้าเข้าสู่ระบบธีมแมวพ่อมด */
+body:has(#authCard:not(.hidden)) header{display:none}
+body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0 8px}
+.auth-card{padding:8px!important;background:transparent!important;box-shadow:none!important;border:0!important}
+.login-art-shell{width:100%;max-width:560px;margin:0 auto;text-align:center}
+.login-art-frame{position:relative;width:100%;line-height:0;overflow:hidden;border-radius:22px}
+.login-art-image{display:block;width:100%;height:auto}
+.login-overlay-input{position:absolute;left:18.7%;width:63%;height:7.1%;margin:0!important;padding:0 3.5%!important;border:0!important;border-radius:28px!important;background:rgba(255,255,255,.06)!important;color:#38205d!important;font-size:clamp(12px,3.3vw,17px)!important;font-weight:700;outline:none;box-shadow:none!important;line-height:1.2}
+.login-overlay-input::placeholder{color:rgba(75,65,75,.68);opacity:1}
+.login-overlay-input:focus{background:rgba(255,255,255,.34)!important;box-shadow:0 0 0 2px rgba(120,54,190,.24)!important}
+.login-name-input{top:43.5%}
+.login-pin-input{top:52.7%}
+.login-overlay-button{position:absolute;left:30.5%;top:63.1%;width:42%;height:9.4%;margin:0!important;padding:0!important;border:0!important;border-radius:40px!important;background:transparent!important;color:transparent!important;font-size:0!important;box-shadow:none!important}
+.login-overlay-button:focus-visible{outline:3px solid #ffca46;outline-offset:3px}
+.login-signup-link{margin:8px auto 2px!important;background:#6f2bb5!important;color:#fff!important;border:2px solid #e4c7ff!important;border-radius:22px!important;padding:10px 22px!important;box-shadow:0 4px 12px rgba(89,39,140,.18)}
+#authMessage{max-width:520px;margin:8px auto 4px;text-align:center}
+#signupForm{background:linear-gradient(145deg,#fffaff,#fff3e5);border:2px solid #e4c7ff;border-radius:22px;padding:20px;box-shadow:0 8px 25px rgba(80,40,100,.12)}
+#signupForm h2{color:#6f2bb5}
+/* ป๊อปอัปส่งหลักฐานธีมแมวพ่อมด */
+.proof-modal-overlay{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:10px;background:rgba(35,22,49,.62);backdrop-filter:blur(5px)}
+.proof-modal-frame{position:relative;width:min( min(94vw,520px), calc((100vh - 20px)*.914));aspect-ratio:1199/1312;max-height:calc(100dvh - 20px);}
+.proof-modal-art{display:block;width:100%;height:100%;object-fit:fill;border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.32)}
+.proof-modal-close{position:absolute;right:2.5%;top:12.8%;width:12%;height:9%;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:transparent!important;font-size:0!important}
+.proof-modal-details{position:absolute;left:13%;top:34%;width:75%;height:12%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:5px 8px;background:rgba(255,246,231,.94);border:1px solid rgba(225,190,145,.7);border-radius:12px;overflow:hidden;color:#3e245f;font-size:clamp(9px,2.6vw,14px);font-weight:800;line-height:1.35;text-align:left}
+.proof-modal-details div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.proof-modal-upload{position:absolute;left:14%;top:46%;width:72%;height:22%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px dashed rgba(122,71,177,.45);border-radius:20px;background:rgba(255,247,255,.2);cursor:pointer}
+.proof-modal-upload img{max-width:94%;max-height:94%;object-fit:contain;border-radius:12px}
+.proof-modal-upload-label{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#59218e;font-size:clamp(10px,2.6vw,14px);font-weight:800;text-shadow:0 1px 2px white;pointer-events:none}
+.proof-modal-send{position:absolute;left:21%;top:77%;width:58%;height:12%;margin:0!important;padding:0!important;border:0!important;border-radius:42px!important;background:transparent!important;color:transparent!important;font-size:0!important}
+.proof-modal-status{position:absolute;left:18%;right:18%;top:69%;text-align:center;font-size:clamp(9px,2.4vw,13px);font-weight:800;color:#6a2b9b;text-shadow:0 1px 2px white;pointer-events:none}
+.proof-modal-send:disabled{cursor:wait;opacity:.6}
+@media(max-width:380px){.proof-modal-overlay{padding:5px}.proof-modal-frame{width:min(96vw,calc((100dvh - 10px)*.914))}}
+.login-overlay-input{left:18.7%;width:63.6%;height:7.8%;top:auto;background:transparent!important;background-color:transparent!important;-webkit-appearance:none;appearance:none}
+.login-name-input{top:44.9%}
+.login-pin-input{top:54.25%}
+.login-overlay-input:-webkit-autofill,.login-overlay-input:-webkit-autofill:hover,.login-overlay-input:-webkit-autofill:focus,.login-overlay-input:autofill{-webkit-text-fill-color:#38205d!important;-webkit-box-shadow:0 0 0 1000px transparent inset!important;box-shadow:0 0 0 1000px transparent inset!important;background:transparent!important;background-color:transparent!important;transition:background-color 99999s ease-out 0s}
+.login-overlay-button{left:30.5%;top:64.55%;width:42.5%;height:9.3%}
+ .login-overlay-input{padding:0 3.5% 0 12%!important; text-align:left!important;}
+.login-overlay-input::placeholder{padding-left:0!important;} 
+ /* REAL MISSION - Login input text overlay fix */
+.login-overlay-input{
+  box-sizing:border-box!important;
+  color:#48206f!important;
+  text-align:left!important;
+  padding-left:12%!important;
+  padding-right:4%!important;
+  border:1.5px solid transparent!important;
+  border-radius:999px!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+  font-weight:700!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.65)!important;
+}
+.login-overlay-input::placeholder{
+  color:transparent!important;
+  opacity:0!important;
+}
+.login-overlay-input:not(:placeholder-shown),
+.login-overlay-input:focus{
+  background:rgba(255,249,239,.96)!important;
+  border-color:#e8c99d!important;
+  box-shadow:0 2px 8px rgba(91,48,125,.12),inset 0 1px 3px rgba(120,75,35,.08)!important;
+  text-shadow:none!important;
+}
+.login-overlay-input:-webkit-autofill,
+.login-overlay-input:-webkit-autofill:hover,
+.login-overlay-input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#48206f!important;
+  -webkit-box-shadow:0 0 0 1000px #fff9ef inset!important;
+  border-radius:999px!important;
+} 
+  /* ขยับเฉพาะกรอบช่องกรอกทั้ง 2 ช่อง ไม่กระทบปุ่มเข้าสู่ระบบ */
+#loginForm .login-name-input,
+#loginForm .login-pin-input {
+  transform: translateX(14px) !important;
+  width: calc(100% - 14px) !important;
+}
+  /* =========================================
+   REAL MISSION — LOGIN ALIGNMENT FIX
+   ========================================= */
+
+#loginForm {
+  position: relative;
+}
+
+#loginForm .login-overlay-input {
+  position: absolute !important;
+  left: 29% !important;
+  width: 51% !important;
+  height: 6.5% !important;
+  padding: 0 4% !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+  transform: none !important;
+  z-index: 2 !important;
+  color: #35245c !important;
+  font-size: clamp(13px, 2.2vw, 18px) !important;
+}
+
+#loginForm .login-name-input {
+  top: 43.4% !important;
+}
+
+#loginForm .login-pin-input {
+  top: 52.4% !important;
+}
+
+#loginForm .login-overlay-input::placeholder {
+  color: #806d9f !important;
+  opacity: 1 !important;
+}
+
+#loginForm .login-overlay-input:focus {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 8px !important;
+}
+
+#loginForm .login-overlay-button {
+  position: absolute !important;
+  left: 30.3% !important;
+  top: 61% !important;
+  width: 42.7% !important;
+  height: 9.5% !important;
+  z-index: 3 !important;
+}
+  /* FIX: ลดความสูงช่องกรอกให้พอดีกับกรอบพื้นหลัง */
+
+#loginForm .login-overlay-input.login-name-input {
+  top: 44% !important;
+  height: 5.5% !important;
+}
+
+#loginForm .login-overlay-input.login-pin-input {
+  top: 53% !important;
+  height: 5.5% !important;
+}
+  /* จัดกรอบช่องกรอกให้อยู่กึ่งกลางภาพพื้นหลังแบบพอดี */
+
+#loginForm .login-overlay-input {
+  left: 18.7% !important;
+  width: 63.6% !important;
+  padding: 0 4% 0 12% !important;
+  box-sizing: border-box !important;
+}
+}
+
+#loginForm .login-name-input {
+  top: 44% !important;
+  height: 5.5% !important;
+}
+
+#loginForm .login-pin-input {
+  top: 53% !important;
+  height: 5.5% !important;
+}
+</style>
+</head>
+<body>
+<header><h1>REAL MISSION 🍊</h1><p>DECEMBER MISSION 2026</p></header>
+<main>
+<section class="card hidden" id="connectionCard">
+<h2>ตั้งค่าการเชื่อมต่อ</h2><p class="sub">ใช้ Supabase โปรเจกต์เดิมของกลุ่ม</p>
+<input id="projectUrl" placeholder="Supabase Project URL">
+<input id="publicKey" placeholder="Supabase Publishable Key">
+<button onclick="connect()">เชื่อมต่อระบบ</button>
+<div class="status" id="connectStatus">กำลังตรวจสอบการเชื่อมต่อ</div>
+</section>
+
+<section class="card auth-card" id="authCard">
+<div id="loginForm" class="login-art-shell">
+ <div class="login-art-frame">
+  <img class="login-art-image" src="login-background.webp" alt="REAL MISSION แมวพ่อมดต้อนรับสมาชิก">
+  <input id="loginName" class="login-overlay-input login-name-input" placeholder="ชื่อผู้ใช้" autocomplete="username" aria-label="ชื่อผู้ใช้">
+  <input id="loginPin" class="login-overlay-input login-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="รหัสผ่าน PIN 4 หลัก" autocomplete="current-password" aria-label="PIN 4 หลัก">
+  <button class="login-overlay-button" type="button" onclick="login()">เข้าสู่ระบบ</button>
+ </div>
+ <button class="login-signup-link" type="button" onclick="showSignup()">สมัครสมาชิกใหม่ 🍊</button>
+</div>
+<div id="signupForm" class="hidden"><h2>สมัครสมาชิก 🍊</h2>
+<input id="newName" placeholder="ตั้งชื่อผู้ใช้ภาษาอังกฤษ">
+<input id="newPin" type="password" inputmode="numeric" maxlength="4" placeholder="ตั้ง PIN 4 หลัก">
+<input id="newLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม">
+<p class="warning">กรุณาจดชื่อผู้ใช้และ PIN เก็บไว้ในที่ปลอดภัย ห้ามเปิดเผย PIN ให้ผู้อื่น</p>
+<button onclick="signup()">ยืนยันสมัครสมาชิก</button>
+<button class="secondary" onclick="showLogin()">กลับหน้าเข้าสู่ระบบ</button>
+</div>
+<div class="status" id="authMessage">กรุณาเชื่อมต่อ Supabase ก่อนใช้งาน</div>
+</section>
+
+<section class="card hidden" id="appPanel">
+<div class="row" style="align-items:center"><div><h2 style="margin:0">ยินดีต้อนรับ 🍊</h2><div class="small" id="memberInfo"></div></div><button class="secondary" onclick="logout()">ออกจากระบบ</button></div>
+
+<div id="page-me" class="page-panel active">
+ <div class="me-profile-heading">
+  <div id="meUserName">👤 กำลังโหลดชื่อผู้ใช้...</div>
+  <div class="me-profile-line" id="meLineName">LINE: กำลังโหลด...</div>
+</div>
+<p class="page-subtitle">ข้อมูลสมาชิกและการลาหยุด</p>
+ <div class="item">
+  <div class="row"><h3>ชื่อ LINE ของฉัน</h3><button class="secondary" id="lineEditToggle" onclick="toggleLineEdit()">✏️ แก้ไข</button></div>
+  <div id="lineDisplay" class="sub"></div>
+  <div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div>
+ </div> 
+
+<div class="item">
+  <h3>🔐 เปลี่ยนชื่อผู้ใช้เข้าสู่ระบบ</h3>
+  <p class="sub">ชื่อผู้ใช้ปัจจุบันของคุณ</p>
+  <div id="currentLoginName" style="font-weight:bold;color:#b95712;font-size:17px;margin:8px 0">-</div>
+
+  <input id="newLoginUsername" placeholder="ชื่อผู้ใช้ใหม่ ภาษาอังกฤษ" autocomplete="off">
+
+  <input id="changeUsernamePin" type="password"
+    inputmode="numeric" maxlength="4"
+    placeholder="กรอก PIN ปัจจุบัน 4 หลัก"
+    autocomplete="off">
+
+  <p class="warning">
+    เปลี่ยนชื่อผู้ใช้ได้ทุก 7 วันเท่านั้น และต้องไม่มีภารกิจหรือหลักฐานใด ๆ ค้างอยู่ก่อนเปลี่ยนชื่อ
+    เมื่อเปลี่ยนสำเร็จ ระบบจะออกจากระบบเพื่อให้เข้าสู่ระบบด้วยชื่อใหม่
+  </p>
+
+  <button type="button" onclick="changeUsername()">
+    🔄 ยืนยันเปลี่ยนชื่อผู้ใช้
+  </button>
+
+  <div id="changeUsernameStatus" class="status hidden"></div>
+</div>
+
+ <div class="item"><h3>ขอลาหยุด</h3><label>วันที่เริ่ม</label><input type="date" id="leaveStart"><label>วันที่สิ้นสุด</label><input type="date" id="leaveEnd"><textarea id="leaveReason" placeholder="เหตุผลการลา"></textarea><button onclick="requestLeave()">ส่งคำขอลา</button></div>
+</div>
+
+<div id="page-submit" class="page-panel">
+ <div class="page-title">🔗 ลงลิงก์</div><p class="page-subtitle">ส่งคลิปใหม่และจัดการคลิปที่คุณเป็นเจ้าของ</p>
+ <div class="item"><h3>ส่งภารกิจใหม่</h3><input id="productName" placeholder="ชื่อสินค้า / ชื่อคลิป"><input id="reelUrl" placeholder="วางลิงก์ Facebook Reels"><p class="sub">ส่งได้ไม่เกิน 3 คลิปต่อวัน (ตามวันที่ประเทศไทย)</p><button onclick="submitMission()">ส่งภารกิจ</button></div>
+ <div class="item"><h3>งานที่ฉันส่ง</h3><div id="myMissions">กำลังโหลด...</div></div>
+</div>
+
+<div id="page-missions" class="page-panel">
+ <div class="page-title">🎯 ภารกิจ</div><p class="page-subtitle">แสดงเฉพาะคลิปของสมาชิกคนอื่น ไม่แสดงคลิปของคุณเอง</p>
+ <div class="item"><h3>ภารกิจประจำวันของสมาชิก</h3><p class="sub">กดเปิดคลิปเพื่อบันทึกการกดได้หนึ่งครั้งต่อสมาชิกต่อคลิป · ไม่สามารถกดคลิปของตัวเอง</p><div id="allMissions">กำลังโหลด...</div></div>
+ <div class="item"><h3>แจ้งปัญหาลิงก์ / คลิป</h3><select id="issueType"><option value="ลิงก์เสีย">ลิงก์เสีย</option><option value="คลิปถูกลบ">คลิปถูกลบ</option><option value="ไม่มีตะกร้า">ไม่มีตะกร้า</option><option value="อื่น ๆ">อื่น ๆ</option></select><textarea id="issueDetails" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)"></textarea><input id="issueMission" placeholder="รหัสภารกิจ (ถ้าทราบ)"><button onclick="reportIssue()">ส่งแจ้งปัญหา</button></div>
+</div>
+
+<div id="page-proofs" class="page-panel">
+ <div class="page-title">📸 ส่งงาน</div><p class="page-subtitle">หลักฐานที่คุณส่งและสถานะการตรวจสอบ</p>
+ <div class="item"><div id="myProofs">กำลังโหลด...</div></div>
+</div>
+
+<div id="page-owner" class="page-panel">
+ <div class="page-title">🤝 เพื่อนกดงานฉัน</div><p class="page-subtitle">ตรวจหลักฐานของสมาชิกที่ทำภารกิจจากคลิปของคุณ</p>
+ <div class="item"><div id="ownerReviewQueue">กำลังโหลด...</div></div>
+</div>
+
+<div id="page-admin" class="page-panel">
+ <div class="page-title">🛠️ แอดมิน</div><p class="page-subtitle">ภาพรวมระบบและเครื่องมือตรวจสอบสำหรับผู้ดูแลเท่านั้น</p>
+ <div id="adminSummary" class="summary-grid"><div class="summary-box"><strong>—</strong><span>กำลังโหลดข้อมูลสรุป</span></div></div>
+ <div id="adminArea" class="hidden">
+  <div class="item"><h3>รายการภารกิจและหลักฐานทั้งหมด</h3><div id="adminMissions">กำลังโหลด...</div></div>
+  <div class="item"><h3>คำขอลาหยุด</h3><div id="adminLeaves">กำลังโหลด...</div></div>
+  <div class="item"><h3>รายงานปัญหา</h3><div id="adminIssues">กำลังโหลด...</div></div>
+ </div>
+</div>
+</section>
+
+<nav id="bottomNav" class="bottom-nav hidden" aria-label="เมนูหลัก">
+ <button class="active" data-page="me" onclick="showPage('me')"><span class="nav-icon">👤</span>ฉัน</button>
+ <button data-page="submit" onclick="showPage('submit')"><span class="nav-icon">🔗</span>ลงลิงก์</button>
+ <button data-page="missions" onclick="showPage('missions')"><span class="nav-icon">🎯</span>ภารกิจ</button>
+ <button data-page="proofs" onclick="showPage('proofs')"><span class="nav-icon">📸</span>ส่งงาน</button>
+ <button data-page="owner" onclick="showPage('owner')"><span class="nav-icon">🤝</span>เพื่อนกดงานฉัน</button>
+ <button data-page="admin" class="admin-nav hidden" id="adminNavButton" onclick="showPage('admin')"><span class="nav-icon">🛠️</span>แอดมิน</button>
+</nav>
+</main>
+<footer>REAL MISSION DECEMBER 2026</footer>
+<script>
+const SUPABASE_URL='https://tdkqlmxzjricjraiulmt.supabase.co';
+const SUPABASE_KEY='sb_publishable_vh5Ry7qja3pK5VrnX-6XoA_qTDLLtcG';
+const BUCKET='mission-proofs';
+
+let db=null,currentUser=null,currentProfile=null,profileMap={},missionCache={};
+const $=id=>document.getElementById(id);
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const statusText=s=>({submitted:'ส่งแล้ว',waiting_proof:'รอหลักฐาน',ready_review:'รอตรวจ',approved:'อนุมัติแล้ว',returned:'ส่งกลับแก้ไข'})[s]||s||'-';
+const proofStatus=s=>({pending:'รอตรวจ',approved:'อนุมัติแล้ว',returned:'ส่งกลับแก้ไข'})[s]||s||'รอตรวจ';
+const reviewStageText=s=>({owner_pending:'รอเจ้าของคลิปตรวจ',admin_pending:'รอแอดมินตรวจสอบ',approved:'อนุมัติแล้ว',member_revision:'ส่งกลับให้สมาชิกแก้ไข'})[s]||'รอตรวจสอบ';
+
+function msg(t){$('authMessage').textContent=t}
+function getEmail(n){return n.trim().toLowerCase()+'@realmission.app'}
+function getPassword(p){return 'RM-DEC-2026-'+p}
+function showSignup(){$('loginForm').classList.add('hidden');$('signupForm').classList.remove('hidden')}
+function showLogin(){$('signupForm').classList.add('hidden');$('loginForm').classList.remove('hidden')}
+
+function toggleLineEdit(show){
+ const open=show===undefined?$('lineEditArea').classList.contains('hidden'):show;
+ $('lineEditArea').classList.toggle('hidden',!open);
+ if(open)$('editLine').value=currentProfile?.line_name||''
+}
+
+function showPage(name){
+ if(name==='admin'&&currentProfile?.role!=='admin')return;
+ document.querySelectorAll('.page-panel').forEach(el=>el.classList.remove('active'));
+ const page=$('page-'+name);if(page)page.classList.add('active');
+ document.querySelectorAll('#bottomNav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.page===name));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function connect(){
+ try{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  const {error}=await db.auth.getSession();
+  if(error)throw error;
+
+  $('connectionCard').classList.add('hidden');
+  $('authCard').classList.remove('hidden');
+
+  msg('ระบบพร้อมใช้งาน 🧡');
+
+ }catch(e){
+  $('connectionCard').classList.add('hidden');
+  $('authCard').classList.remove('hidden');
+  msg('เชื่อมต่อระบบไม่สำเร็จ กรุณาติดต่อแอดมิน: '+e.message);
+ }
+}
+connect();
+
+async function signup(){
+ if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
+ const name=$('newName').value.trim().toLowerCase();
+ const pin=$('newPin').value.trim();
+ const line=$('newLine').value.trim();
+ if(!/^[a-z0-9._-]{3,30}$/.test(name)){msg('ชื่อผู้ใช้ต้องเป็นภาษาอังกฤษ ตัวเลข หรือ . _ - จำนวน 3-30 ตัว');return}
+ if(!/^\d{4}$/.test(pin)){msg('กรุณาตั้ง PIN 4 หลัก');return}
+ if(!line){msg('กรุณากรอกชื่อ LINE');return}
+ msg('กำลังสมัครสมาชิก...');
+ try{
+  const {data,error}=await db.auth.signUp({
+   email:getEmail(name),
+   password:getPassword(pin),
+   options:{data:{display_name:name,line_name:line}}
+  });
+  if(error)throw error;
+  if(data.user){
+   msg(data.session?'สมัครสมาชิกสำเร็จ กรุณาเข้าสู่ระบบ':'สมัครแล้ว หากระบบเปิดยืนยันอีเมล กรุณาทำตามขั้นตอนของ Supabase');
+   showLogin()
+  }
+ }catch(e){msg('สมัครไม่สำเร็จ: '+e.message)}
+}
+
+async function loadProfile(user){
+ const {data:p,error}=await db.from('profiles')
+  .select('id,display_name,line_name,role')
+  .eq('id',user.id).single();
+ if(error)throw new Error('อ่านโปรไฟล์ไม่สำเร็จ: '+error.message);
+ currentProfile=p;
+ return p;
+}
+
+async function enterApp(){
+ $('authCard').classList.add('hidden');
+ $('connectionCard').classList.add('hidden');
+ $('appPanel').classList.remove('hidden');
+ $('memberInfo').textContent='ชื่อผู้ใช้: '+(currentProfile.display_name||'-')+
+  '\nชื่อ LINE: '+(currentProfile.line_name||'-')+
+  '\nสิทธิ์: '+currentProfile.role;
+ $('lineDisplay').textContent=currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ LINE';
+ $('meUserName').textContent='👤 '+(currentProfile.display_name||'-');
+ $('currentLoginName').textContent=currentProfile.display_name||'-';
+$('meLineName').textContent='LINE: '+(currentProfile.line_name||'ยังไม่ได้ตั้งชื่อ');
+ $('bottomNav').classList.remove('hidden');
+ if(currentProfile.role==='admin'){
+  $('adminNavButton').classList.remove('hidden');
+  $('adminArea').classList.remove('hidden');
+ }else{
+  $('adminNavButton').classList.add('hidden');
+  $('adminArea').classList.add('hidden');
+ }
+ showPage('me');
+ if(!currentProfile.line_name)toggleLineEdit(true);
+ await refreshAll();
+}
+
+async function login(){
+ if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
+ const name=$('loginName').value.trim().toLowerCase();
+ const pin=$('loginPin').value.trim();
+ if(!name||!/^\d{4}$/.test(pin)){msg('กรุณากรอกชื่อผู้ใช้และ PIN 4 หลัก');return}
+ msg('กำลังเข้าสู่ระบบ...');
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:getEmail(name),password:getPassword(pin)
+  });
+  if(error)throw error;
+  currentUser=data.user;
+  await loadProfile(currentUser);
+  await enterApp()
+ }catch(e){msg('เข้าสู่ระบบไม่สำเร็จ: '+e.message)}
+}
+
+async function logout(){
+ if(db)await db.auth.signOut();
+ currentUser=null;currentProfile=null;
+ $('appPanel').classList.add('hidden');
+ $('bottomNav').classList.add('hidden');
+ $('authCard').classList.remove('hidden');
+ $('connectionCard').classList.remove('hidden');
+ showLogin();
+ msg('ออกจากระบบแล้ว')
+}
+
+async function saveLine(){
+ const line=$('editLine').value.trim();
+ if(!line){alert('กรุณากรอกชื่อ LINE');return}
+ try{
+  const {error}=await db.from('profiles').update({line_name:line}).eq('id',currentUser.id);
+  if(error)throw error;
+  currentProfile.line_name=line;
+  await db.auth.updateUser({data:{line_name:line}});
+  $('lineDisplay').textContent=line;
+  $('meLineName').textContent='LINE: '+line;
+  $('memberInfo').textContent='ชื่อผู้ใช้: '+currentProfile.display_name+
+   '\nชื่อ LINE: '+line+'\nสิทธิ์: '+currentProfile.role;
+  toggleLineEdit(false);
+  alert('บันทึกชื่อ LINE แล้ว')
+ }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
+}  
+  function orangePopup({
+  title = 'แจ้งเตือน 🍊',
+  message = '',
+  confirmText = 'ตกลง',
+  cancelText = '',
+  icon = '🍊'
+}) {
+  return new Promise(resolve => {
+    document.getElementById('orangePopupModal')?.remove();
+
+    const overlay = document.createElement('div');
+    overlay.id = 'orangePopupModal';
+    overlay.style.cssText = `
+      position:fixed;inset:0;z-index:100000;
+      display:flex;align-items:center;justify-content:center;
+      padding:20px;background:rgba(70,35,10,.48);
+      backdrop-filter:blur(5px);
+    `;
+
+    const panel = document.createElement('div');
+    panel.style.cssText = `
+      position:relative;
+      width:100%;max-width:380px;padding:25px 22px;
+      background:linear-gradient(145deg,#fffdf8,#fff0dc);
+      border:2px solid #ffd3a3;border-radius:26px;
+      box-shadow:0 18px 55px rgba(120,65,15,.25);
+      text-align:center;animation:orangePopIn .22s ease;
+    `;
+
+    const close = (value) => {
+      overlay.remove();
+      resolve(value);
+    };
+
+    const closeX = document.createElement('button');
+    closeX.type = 'button';
+    closeX.textContent = '×';
+    closeX.setAttribute('aria-label', 'ปิดหน้าต่าง');
+    closeX.style.cssText = `
+      position:absolute;top:12px;right:12px;
+      width:34px;height:34px;
+      display:flex;align-items:center;justify-content:center;
+      border:0;border-radius:50%;
+      background:#fff0dc;color:#c45b16;
+      font-size:26px;font-weight:bold;
+      cursor:pointer;padding:0;line-height:1;
+    `;
+    closeX.onclick = () => close(false);
+
+    const heading = document.createElement('div');
+    heading.style.cssText = 'font-size:54px;margin-bottom:8px;';
+    heading.textContent = icon;
+
+    const titleEl = document.createElement('div');
+    titleEl.style.cssText =
+      'font-size:20px;font-weight:800;color:#a94b08;margin-bottom:10px;';
+    titleEl.textContent = title;
+
+    const messageEl = document.createElement('div');
+    messageEl.style.cssText = `
+      font-size:15px;line-height:2;color:#4b2b18;
+      font-weight:600;white-space:pre-line;
+      margin-bottom:24px;
+      text-shadow:0 0.3px 0 rgba(75,43,24,.15);
+    `;
+
+    if (Array.isArray(message)) {
+      message.forEach(item => {
+        const line = document.createElement('div');
+        line.textContent = item.text;
+        line.style.cssText = `
+          color:${item.color || '#4b2b18'};
+          font-weight:${item.weight || '600'};
+          font-size:${item.size || '15px'};
+          margin:${item.margin || '0'};
+          ${item.highlight ? 'background:#fff0df;padding:8px 12px;border-radius:12px;' : ''}
+        `;
+        messageEl.appendChild(line);
+      });
+    } else {
+      messageEl.textContent = message;
+    }
+
+    const buttons = document.createElement('div');
+    buttons.style.cssText = `
+      display:flex;gap:9px;width:100%;
+      justify-content:center;align-items:stretch;
+    `;
+
+    if (cancelText) {
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.textContent = cancelText;
+      cancel.style.cssText = `
+        flex:1;min-width:0;background:#fff;color:#a65a20;
+        border:1px solid #f3c99f;border-radius:13px;
+        padding:13px 8px;font-weight:bold;cursor:pointer;
+      `;
+      cancel.onclick = () => close(false);
+      buttons.appendChild(cancel);
+    }
+
+    const confirm = document.createElement('button');
+    confirm.type = 'button';
+    confirm.textContent = confirmText;
+    confirm.style.cssText = `
+      flex:1;min-width:0;
+      background:linear-gradient(135deg,#ff9b35,#f47716);
+      color:white;border:0;border-radius:13px;
+      padding:13px 8px;font-weight:bold;cursor:pointer;
+      box-shadow:0 5px 12px rgba(244,119,22,.25);
+    `;
+    confirm.onclick = () => close(true);
+    buttons.appendChild(confirm);
+
+    panel.append(closeX, heading, titleEl, messageEl, buttons);
+    overlay.appendChild(panel);
+    document.body.appendChild(overlay);
+  });
+}
+
+
+const orangePopStyle = document.createElement('style');
+orangePopStyle.textContent = `
+@keyframes orangePopIn {
+  from {opacity:0;transform:translateY(15px) scale(.94)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+`;
+document.head.appendChild(orangePopStyle);
+
+
+async function changeUsername() {
+  const newNameInput = document.getElementById('newLoginUsername');
+  const pinInput = document.getElementById('changeUsernamePin');
+  const status = document.getElementById('changeUsernameStatus');
+
+  const newName = newNameInput?.value.trim().toLowerCase();
+  const pin = pinInput?.value.trim();
+  

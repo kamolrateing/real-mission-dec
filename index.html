@@ -313,6 +313,60 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   height: 5.5% !important;
 }
 
+/* REAL MISSION - Popup text beauty update */
+
+/* ชื่อคลิปและเจ้าของคลิป */
+.proof-modal-details {
+  left: 29%;
+  top: 35%;
+  width: 56%;
+  height: 11%;
+  padding: 6px 10px;
+  justify-content: center;
+  gap: 7px;
+
+  background: rgba(255,255,255,0.96);
+  border: 1px solid rgba(225,205,245,0.85);
+  border-radius: 15px;
+
+  box-shadow:
+    0 3px 10px rgba(75,35,110,0.14),
+    inset 0 1px 2px rgba(255,255,255,0.9);
+
+  color: #48206f;
+  font-family: Arial, sans-serif;
+  font-size: clamp(13px, 3.4vw, 17px);
+  font-weight: 800;
+  line-height: 1.45;
+  text-shadow: 0 1px 1px rgba(255,255,255,0.9);
+}
+
+/* ข้อความแยกแต่ละบรรทัด */
+.proof-modal-details div {
+  font-size: inherit;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+/* ข้อความแตะเพื่อเลือกรูปหลักฐาน */
+#proofUploadHint {
+  display: inline-block;
+  position: relative;
+  top: 12px;
+  padding: 6px 13px;
+  border-radius: 999px;
+
+  background: rgba(255,255,255,0.96);
+  color: #57218c !important;
+
+  font-size: clamp(13px, 3.2vw, 17px) !important;
+  font-weight: 800 !important;
+  line-height: 1.4;
+
+  box-shadow: 0 3px 9px rgba(75,35,110,0.15);
+  text-shadow: none;
+}
+
   
 </style>
 </head>

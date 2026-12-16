@@ -89,12 +89,79 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
 .proof-modal-frame{position:relative;width:min( min(94vw,520px), calc((100vh - 20px)*.914));aspect-ratio:1199/1312;max-height:calc(100dvh - 20px);}
 .proof-modal-art{display:block;width:100%;height:100%;object-fit:fill;border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.32)}
 .proof-modal-close{position:absolute;right:2.5%;top:12.8%;width:12%;height:9%;margin:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:transparent!important;color:transparent!important;font-size:0!important}
-.proof-modal-details{position:absolute;left:13%;top:34%;width:75%;height:12%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:5px 8px;background:rgba(255,246,231,.94);border:1px solid rgba(225,190,145,.7);border-radius:12px;overflow:hidden;color:#3e245f;font-size:clamp(9px,2.6vw,14px);font-weight:800;line-height:1.35;text-align:left}
-.proof-modal-details div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.proof-modal-upload{position:absolute;left:14%;top:46%;width:72%;height:22%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:2px dashed rgba(122,71,177,.45);border-radius:20px;background:rgba(255,247,255,.2);cursor:pointer}
-.proof-modal-upload img{max-width:94%;max-height:94%;object-fit:contain;border-radius:12px}
-.proof-modal-upload-label{position:absolute;left:0;right:0;bottom:4%;text-align:center;color:#59218e;font-size:clamp(10px,2.6vw,14px);font-weight:800;text-shadow:0 1px 2px white;pointer-events:none}
-.proof-modal-send{position:absolute;left:21%;top:77%;width:58%;height:12%;margin:0!important;padding:0!important;border:0!important;border-radius:42px!important;background:transparent!important;color:transparent!important;font-size:0!important}
+.proof-modal-details{
+  position:absolute;
+  left:29%;
+  top:35%;
+  width:56%;
+  height:11%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  padding:2px;
+  background:transparent;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  color:#3e245f;
+  font-size:clamp(9px,2.4vw,13px);
+  font-weight:800;
+  line-height:1.4;
+  text-align:left;
+}
+.proof-modal-details div{
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.proof-modal-upload{
+  position:absolute;
+  left:19%;
+  top:48%;
+  width:62%;
+  height:17%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  cursor:pointer;
+}
+.proof-modal-upload img{
+  max-width:94%;
+  max-height:94%;
+  object-fit:contain;
+  border-radius:12px;
+}
+.proof-modal-upload-label{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:3%;
+  text-align:center;
+  color:#59218e;
+  font-size:clamp(10px,2.6vw,14px);
+  font-weight:800;
+  text-shadow:0 1px 2px white;
+  pointer-events:none;
+}
+.proof-modal-send{
+  position:absolute;
+  left:21%;
+  top:77%;
+  width:58%;
+  height:12%;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:42px!important;
+  background:transparent!important;
+  color:transparent!important;
+  font-size:0!important;
+}
 .proof-modal-status{position:absolute;left:18%;right:18%;top:69%;text-align:center;font-size:clamp(9px,2.4vw,13px);font-weight:800;color:#6a2b9b;text-shadow:0 1px 2px white;pointer-events:none}
 .proof-modal-send:disabled{cursor:wait;opacity:.6}
 @media(max-width:380px){.proof-modal-overlay{padding:5px}.proof-modal-frame{width:min(96vw,calc((100dvh - 10px)*.914))}}
@@ -1303,8 +1370,8 @@ function openProofModal(missionId){
   <div class="proof-modal-frame" role="dialog" aria-modal="true" aria-label="ส่งหลักฐานภารกิจ">
    <img class="proof-modal-art" src="proof-background-new.webp%20.WEBP" alt="หน้าต่างส่งหลักฐานธีมแมวพ่อมด">
    <div class="proof-modal-details">
-    <div>🎬 ชื่อคลิป: ${esc(mission.product_name||'-')}</div>
-    <div>👤 เจ้าของคลิป: ${esc(owner.display_name||'สมาชิก')}</div>
+    <div>ชื่อคลิป: ${esc(mission.product_name||'-')}</div>
+    <div>เจ้าของคลิป: ${esc(owner.display_name||'สมาชิก')}</div>
    </div>
    <input id="prooffile-${missionId}" type="file" accept="image/*" style="display:none">
    <button type="button" class="proof-modal-upload" id="proofChooseButton" aria-label="เลือกรูปหลักฐาน">

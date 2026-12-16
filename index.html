@@ -144,6 +144,57 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   transform: translateX(14px) !important;
   width: calc(100% - 14px) !important;
 }
+  /* =========================================
+   REAL MISSION — LOGIN ALIGNMENT FIX
+   ========================================= */
+
+#loginForm {
+  position: relative;
+}
+
+#loginForm .login-overlay-input {
+  position: absolute !important;
+  left: 29% !important;
+  width: 51% !important;
+  height: 7.35% !important;
+  padding: 0 4% !important;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-sizing: border-box !important;
+  text-align: left !important;
+  transform: none !important;
+  z-index: 2 !important;
+  color: #35245c !important;
+  font-size: clamp(13px, 2.2vw, 18px) !important;
+}
+
+#loginForm .login-name-input {
+  top: 43% !important;
+}
+
+#loginForm .login-pin-input {
+  top: 52% !important;
+}
+
+#loginForm .login-overlay-input::placeholder {
+  color: #806d9f !important;
+  opacity: 1 !important;
+}
+
+#loginForm .login-overlay-input:focus {
+  background: rgba(255, 255, 255, 0.15) !important;
+  border-radius: 8px !important;
+}
+
+#loginForm .login-overlay-button {
+  position: absolute !important;
+  left: 30.3% !important;
+  top: 61% !important;
+  width: 42.7% !important;
+  height: 9.5% !important;
+  z-index: 3 !important;
+}
 </style>
 </head>
 <body>

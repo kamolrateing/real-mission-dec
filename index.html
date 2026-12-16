@@ -214,7 +214,6 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   padding: 0 4% 0 12% !important;
   box-sizing: border-box !important;
 }
-}
 
 #loginForm .login-name-input {
   top: 44% !important;
@@ -244,7 +243,7 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   <img class="login-art-image" src="login-background.webp" alt="REAL MISSION แมวพ่อมดต้อนรับสมาชิก">
   <input id="loginName" class="login-overlay-input login-name-input" placeholder="ชื่อผู้ใช้" autocomplete="username" aria-label="ชื่อผู้ใช้">
   <input id="loginPin" class="login-overlay-input login-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="รหัสผ่าน PIN 4 หลัก" autocomplete="current-password" aria-label="PIN 4 หลัก">
-  <button class="login-overlay-button" type="button" onclick="login()">เข้าสู่ระบบ</button>
+    <button class="login-overlay-button" type="button" onclick="login()">เข้าสู่ระบบ</button>
  </div>
  <button class="login-signup-link" type="button" onclick="showSignup()">สมัครสมาชิกใหม่ 🍊</button>
 </div>
@@ -344,6 +343,7 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
 </nav>
 </main>
 <footer>REAL MISSION DECEMBER 2026</footer>
+
 <script>
 const SUPABASE_URL='https://tdkqlmxzjricjraiulmt.supabase.co';
 const SUPABASE_KEY='sb_publishable_vh5Ry7qja3pK5VrnX-6XoA_qTDLLtcG';
@@ -496,8 +496,9 @@ async function saveLine(){
   toggleLineEdit(false);
   alert('บันทึกชื่อ LINE แล้ว')
  }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
-}  
-  function orangePopup({
+}
+
+function orangePopup({
   title = 'แจ้งเตือน 🍊',
   message = '',
   confirmText = 'ตกลง',
@@ -548,7 +549,7 @@ async function saveLine(){
 
     const heading = document.createElement('div');
     heading.style.cssText = 'font-size:54px;margin-bottom:8px;';
-    heading.textContent = icon;
+        heading.textContent = icon;
 
     const titleEl = document.createElement('div');
     titleEl.style.cssText =
@@ -636,4 +637,1205 @@ async function changeUsername() {
 
   const newName = newNameInput?.value.trim().toLowerCase();
   const pin = pinInput?.value.trim();
-  
+
+  const showMessage = async (message, isError = true) => {
+    if (status) {
+      status.textContent = message;
+      status.classList.remove('hidden');
+      status.style.display = 'block';
+      status.style.color = isError ? '#dc2626' : '#15803d';
+    }
+
+    await orangePopup({
+      title: isError ? 'ตรวจสอบอีกนิดนะ 🍊' : 'เรียบร้อยแล้ว 💛',
+      message,
+      icon: isError ? '🍊' : '🌟'
+    });
+  };
+
+  if (!newName) {
+    await showMessage('กรุณากรอกชื่อผู้ใช้ใหม่');
+    return;
+  }
+
+  if (!/^[a-z0-9._-]{3,30}$/.test(newName)) {
+    await showMessage('ชื่อผู้ใช้ต้องเป็น a-z, 0-9 และ . _ - ความยาว 3-30 ตัว');
+    return;
+  }
+
+  if (!/^\d{4}$/.test(pin)) {
+    await showMessage('กรุณากรอก PIN ปัจจุบันให้ครบ 4 หลัก');
+    return;
+  }
+
+  if (newName === currentProfile?.display_name?.toLowerCase()) {
+    await showMessage('ชื่อใหม่ต้องไม่ซ้ำกับชื่อผู้ใช้ปัจจุบัน');
+    return;
+  }
+
+  const oldName = currentProfile?.display_name || '-';
+
+  const confirmed = await orangePopup({
+    title: 'ยืนยันเปลี่ยนชื่อไหมจ๊ะ? 🍊',
+    icon: '🧡',
+   cancelText: 'ตรวจสอบอีกครั้ง',
+    confirmText: 'ยืนยันเปลี่ยนชื่อ',
+    message: [ 
+  {text:'ชื่อผู้ใช้เดิม', color:'#9f1239', weight:'800'},
+  {text:oldName, color:'#be123c', weight:'900', size:'18px', highlight:true, margin:'5px 0 15px'},
+
+  {text:'ชื่อผู้ใช้ใหม่', color:'#166534', weight:'800'},
+  {text:'✨ '+newName+' ✨', color:'#15803d', weight:'900', size:'19px', highlight:true, margin:'5px 0 15px'},
+
+  {text:'เมื่อกดยืนยัน ชื่อเข้าสู่ระบบของคุณจะเปลี่ยนเป็นชื่อใหม่ทันที', color:'#4b2b18'},
+  {text:'จากนั้นเข้าสู่ระบบอีกครั้งด้วยชื่อใหม่และ PIN เดิมนะคะ', color:'#4b2b18'},
+  {text:'ตรวจสอบชื่อให้ถูกต้องก่อนกดยืนยันนะจ๊ะ', color:'#4b2b18', margin:'8px 0 12px'},
+
+  {text:'📢 หลังเปลี่ยนชื่อแล้ว อย่าลืมแจ้งแอดมินในกลุ่มด้วยนะคะ 🧡', color:'#ea580c', weight:'900', size:'14px', highlight:true, margin:'8px 0 0'}
+  ]
+  });
+
+  if (!confirmed) return;
+
+  const button = document.querySelector(
+    '#page-me button[onclick="changeUsername()"]'
+  );
+
+  try {
+    if (button) {
+      button.disabled = true;
+      button.textContent = '🍊 กำลังเปลี่ยนชื่อ...';
+    }
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
+
+    if (sessionError) throw sessionError;
+
+    if (!session) {
+      await showMessage('หมดเวลาเข้าสู่ระบบ กรุณาเข้าสู่ระบบใหม่');
+      return;
+    }
+
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/account-security`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`,
+          'apikey': SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: 'change_username',
+          new_username: newName,
+          pin: pin
+        })
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      await showMessage(
+        result.error || 'เปลี่ยนชื่อไม่สำเร็จ กรุณาลองใหม่'
+      );
+      return;
+    }
+
+    if (newNameInput) newNameInput.value = '';
+    if (pinInput) pinInput.value = '';
+
+   await orangePopup({
+  title: 'เปลี่ยนชื่อสำเร็จแล้ว! 🎉',
+  icon: '🍊',
+  message:
+    `ชื่อผู้ใช้ใหม่ของคุณคือ\n${newName}\n\n` +
+    'กรุณาเข้าสู่ระบบใหม่ด้วยชื่อผู้ใช้นี้และ PIN เดิมนะจ๊ะ\n\n' +
+    '📢 เปลี่ยนชื่อแล้วอย่าลืมแจ้งแอดมินในกลุ่มด้วยนะคะ 🧡',
+  confirmText: 'ตกลง ไปเข้าสู่ระบบใหม่'
+});
+
+    await db.auth.signOut();
+    location.reload();
+
+  } catch (error) {
+    console.error('changeUsername error:', error);
+    await showMessage(
+      error.message || 'เกิดข้อผิดพลาด กรุณาลองใหม่'
+    );
+
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = '🔄 ยืนยันเปลี่ยนชื่อผู้ใช้';
+    }
+  }
+}
+
+
+async function getProfiles(){
+ const {data,error}=await db.from('profiles').select('id,display_name,line_name,role');
+ if(error)throw error;
+ profileMap={};
+ (data||[]).forEach(p=>profileMap[p.id]=p);
+ return data||[];
+}
+
+async function submitMission(){
+ const product=$('productName').value.trim(),url=$('reelUrl').value.trim();
+   if(!product||!url){alert('กรุณากรอกชื่อคลิปและลิงก์');return}
+ if(!/^https?:\/\/\S+/i.test(url)){alert('ลิงก์ไม่ถูกต้อง');return}
+ try{
+  const {count,error:ce}=await db.from('missions').select('*',{count:'exact',head:true}).eq('owner_id',currentUser.id).eq('mission_date',today());
+  if(ce)throw ce;
+  if(count>=3){alert('วันนี้ส่งครบ 3 คลิปแล้วค่ะ');return}
+  const {error}=await db.from('missions').insert({owner_id:currentUser.id,product_name:product,reel_url:url,mission_date:today()});
+  if(error)throw error;
+  $('productName').value='';$('reelUrl').value='';
+  alert('ส่งภารกิจสำเร็จ 🧡');await refreshAll()
+ }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
+}
+
+async function recordClick(id){
+ const m=missionCache[id];if(!m)return;
+ if(m.owner_id===currentUser.id){alert('ไม่สามารถกดคลิปของตัวเองได้');return}
+ try{
+  const {error}=await db.from('mission_clicks').insert({mission_id:m.id,member_id:currentUser.id});
+  if(error&&!String(error.message).toLowerCase().includes('duplicate')&&!String(error.code||'').includes('23505'))throw error;
+  window.open(m.reel_url,'_blank','noopener');await refreshAll()
+ }catch(e){alert('บันทึกคลิกไม่สำเร็จ: '+e.message)}
+}
+
+async function getProgress(m){
+ const {data,error}=await db.rpc('rm_v2_mission_progress',{p_mission_id:m.id});
+ if(error)return null;
+ return Array.isArray(data)?data[0]:data
+}
+
+function progressHtml(p){
+ if(!p)return '<p class="small">ความคืบหน้า: รอติดตั้งระบบคำนวณ</p>';
+ const total=Number(p.eligible_count||0),done=Number(p.approved_count||0);
+ const pct=total?Math.min(100,done/total*100):0;
+ return `<p class="small">อนุมัติแล้ว ${done}/${total} คน · คลิก ${Number(p.click_count||0)} ครั้ง</p>
+ <div class="progress"><span style="width:${pct}%"></span></div>
+ ${total>0&&done>=total?'<span class="complete">✓ ครบจำนวนแล้ว</span>':''}`
+}
+
+
+async function loadMemberMissions(){
+ const {data:all,error}=await db
+  .from('missions')
+  .select('*')
+  .order('created_at',{ascending:true})
+  .limit(200);
+
+ if(error){
+  $('allMissions').textContent=error.message;
+  return;
+ }
+
+ const {data:mine,error:mineError}=await db
+  .from('missions')
+  .select('*')
+  .eq('owner_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
+ if(mineError)throw mineError;
+
+ await getProfiles();
+ missionCache={};
+
+ (all||[]).forEach(m=>missionCache[m.id]=m);
+ (mine||[]).forEach(m=>missionCache[m.id]=m);
+
+ const daily=(all||[]).filter(m=>m.mission_date===today());
+
+ const owners=[
+  ...new Map(daily.map(m=>[m.owner_id,m])).values()
+ ].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+
+ const ownerRanks={};
+ owners.forEach((m,i)=>ownerRanks[m.owner_id]=i+1);
+
+ const clipRanks={};
+ daily.slice()
+  .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
+  .forEach((m,i)=>clipRanks[m.id]=i+1);
+
+ const peerMissions=(all||[]).filter(m=>m.owner_id!==currentUser.id);
+ const missionCards=await Promise.all(peerMissions.map(async m=>{
+  const owner=profileMap[m.owner_id]||{};
+  const p=await getProgress(m);
+  const isOwner=m.owner_id===currentUser.id;
+
+  const {data:myProofs}=await db
+   .from('mission_proofs')
+   .select('id,status,review_stage')
+   .eq('mission_id',m.id)
+   .eq('member_id',currentUser.id)
+   .order('created_at',{ascending:false})
+   .limit(1);
+
+  const hasProof=(myProofs||[]).length>0;
+  const myProof=myProofs?.[0];
+
+  return `<div class="item">
+   <b>${esc(m.product_name)}</b>
+   <span class="pill">${statusText(m.status)}</span>
+
+   <p>
+    เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
+    · LINE: ${esc(owner.line_name||'-')}<br>
+    วันที่: ${esc(m.mission_date)}
+    ${m.mission_date===today()
+      ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
+      : ''}
+   </p>
+
+   ${progressHtml(p)}
+
+   ${isOwner
+     ? '<button disabled class="secondary">คลิปของคุณเอง</button>'
+     : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
+       ${hasProof
+         ? `<p class="small">✓ ส่งหลักฐานแล้ว · ${reviewStageText(myProof.review_stage)} ดูสถานะและแก้ไขได้ในส่วนหลักฐานที่ฉันส่ง</p>`
+         : `
+<button type="button" style="background:linear-gradient(135deg,#8a4bc1,#63309b);color:white;width:100%;margin-top:12px" onclick="openProofModal('${m.id}')">📸 ส่งหลักฐานภารกิจ</button>
+`
+       }`
+   }
+  </div>`;
+ }));
+
+ $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
+
+ const mineCards=await Promise.all((mine||[]).map(async m=>{
+  const {data:allProofs,error:proofError}=await db
+   .from('mission_proofs')
+   .select('id,member_id,status,review_stage,created_at')
+   .eq('mission_id',m.id)
+   .order('created_at',{ascending:false});
+
+  if(proofError)throw proofError;
+
+  // เลือกหลักฐานล่าสุดของสมาชิกแต่ละคน
+  const latestByMember=new Map();
+
+  for(const p of (allProofs||[])){
+   if(!latestByMember.has(p.member_id)){
+    latestByMember.set(p.member_id,p);
+   }
+  }
+
+  // นับเฉพาะหลักฐานที่อนุมัติแล้วเท่านั้น
+  const successCount=Array.from(latestByMember.values())
+   .filter(p=>p.status==='approved'||p.review_stage==='approved')
+   .length;
+
+  return `<div class="item">
+   <b>${esc(m.product_name)}</b>
+
+   <p>
+    สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>
+    หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}
+   </p>
+
+   <p>
+    <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a>
+   </p>
+
+   <button type="button"
+    class="secondary"
+    onclick="editMission('${m.id}')">
+    ✏️ แก้ไขชื่อสินค้า / ลิงก์คลิป
+   </button>
+
+   <p class="small">
+    หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)
+   </p>
+
+   <p class="small">
+    หมายเหตุ: แก้ไขได้ก่อนมีสมาชิกเริ่มภารกิจเท่านั้น
+   </p>
+  </div>`;
+ }));
+
+ $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ';
+}
+
+
+async function editMission(id){
+ const mission=missionCache[id];
+
+ if(!mission){
+  alert('ไม่พบข้อมูลคลิป กรุณารีเฟรชหน้าเว็บ');
+  return;
+ }
+
+ if(mission.owner_id!==currentUser.id){
+  alert('คุณไม่มีสิทธิ์แก้ไขคลิปนี้');
+  return;
+ }
+
+ document.getElementById('editMissionModal')?.remove();
+
+ document.body.insertAdjacentHTML('beforeend',`
+  <div id="editMissionModal" style="
+   position:fixed;
+   inset:0;
+   z-index:99999;
+   background:rgba(55,35,45,.48);
+   backdrop-filter:blur(5px);
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   padding:18px;
+  ">
+   <div style="
+    width:100%;
+    max-width:440px;
+    background:linear-gradient(145deg,#fffafd,#fff8f2);
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 18px 60px rgba(80,40,60,.22);
+    border:1px solid white;
+    animation:editMissionPop .22s ease;
+   ">
+    <div style="text-align:center;margin-bottom:22px">
+     <div style="
+      width:58px;height:58px;
+      margin:0 auto 12px;
+      border-radius:20px;
+      background:#ffe6f0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+     ">📝</div>
+
+     <div style="font-size:21px;font-weight:800;color:#a34f79">
+           แก้ไขภารกิจของฉัน
+     </div>
+     <div style="font-size:13px;color:#9b8290;margin-top:6px">
+      ปรับข้อมูลสินค้าและลิงก์คลิปให้ถูกต้อง
+     </div>
+    </div>
+
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🛍️ ชื่อสินค้า
+    </label>
+
+    <input id="editMissionProduct" type="text"
+     placeholder="กรอกชื่อสินค้า"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:15px;
+      outline:none;margin-bottom:17px;
+     ">
+
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🔗 ลิงก์คลิป
+    </label>
+
+    <input id="editMissionUrl" type="url"
+     placeholder="วางลิงก์คลิปที่นี่"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:14px;
+      outline:none;margin-bottom:12px;
+     ">
+
+    <div style="
+     background:#fff0f5;padding:11px 13px;
+     border-radius:12px;color:#a66b85;
+     font-size:12px;line-height:1.6;
+     margin-bottom:17px;
+    ">
+     💗 แก้ไขได้เฉพาะก่อนมีสมาชิกเริ่มทำภารกิจ
+    </div>
+
+    <div id="editMissionMessage"
+     style="font-size:13px;margin-bottom:12px;text-align:center">
+    </div>
+
+    <div style="display:flex;gap:10px">
+     <button type="button" id="editMissionCancel"
+      style="
+       flex:1;padding:13px 8px;
+       border:1px solid #f0d5e2;
+       border-radius:13px;background:white;
+       color:#98758a;font-weight:700;cursor:pointer;
+      ">
+      ยกเลิก
+     </button>
+
+     <button type="button" id="editMissionSave"
+      style="
+       flex:1.5;padding:13px 8px;
+       border:0;border-radius:13px;
+       background:linear-gradient(135deg,#ed8bb5,#c77caf);
+       color:white;font-weight:700;font-size:15px;
+       box-shadow:0 5px 13px rgba(199,124,175,.25);
+       cursor:pointer;
+      ">
+      💗 บันทึกข้อมูล
+     </button>
+    </div>
+   </div>
+  </div>
+
+  <style>
+   @keyframes editMissionPop{
+    from{opacity:0;transform:translateY(15px) scale(.96)}
+    to{opacity:1;transform:translateY(0) scale(1)}
+   }
+   #editMissionModal input:focus{
+    border-color:#df91b8 !important;
+    box-shadow:0 0 0 3px rgba(223,145,184,.13);
+   }
+   #editMissionModal button:active{
+    transform:scale(.98);
+   }
+
+
+/* ===== REAL MISSION LOGIN: align fields to the NEW blank-field artwork ===== */
+#loginForm .login-art-frame{position:relative}
+#loginForm .login-art-image{display:block;width:100%;height:auto}
+#loginForm .login-overlay-input{
+  position:absolute!important;
+  left:29%!important;
+  width:52%!important;
+  height:7.35%!important;
+  margin:0!important;
+  box-sizing:border-box!important;
+  padding:0 3.5% 0 4%!important;
+  border:1.5px solid transparent!important;
+  border-radius:999px!important;
+  color:#48206f!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:none!important;
+  text-align:left!important;
+  font-size:clamp(13px,3.5vw,17px)!important;
+  font-weight:700!important;
+  line-height:1.2!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.7)!important;
+  z-index:2!important;
+  transform:none!important;
+}
+#loginForm .login-overlay-input::placeholder{
+  color:rgba(79,48,104,.72)!important;
+  opacity:1!important;
+  text-shadow:0 1px 1px rgba(255,255,255,.8)!important;
+}
+#loginForm .login-overlay-input:not(:placeholder-shown),
+#loginForm .login-overlay-input:focus{
+  background:linear-gradient(90deg,
+    transparent 0%,
+    transparent 17%,
+    rgba(255,249,239,.94) 17%,
+    rgba(255,249,239,.94) 100%)!important;
+  border-color:rgba(220,174,126,.58)!important;
+  box-shadow:0 2px 7px rgba(91,48,125,.10),
+    inset 0 1px 3px rgba(120,75,35,.07)!important;
+  text-shadow:none!important;
+}
+#loginForm .login-overlay-input:focus::placeholder{opacity:.55!important}
+#loginForm .login-overlay-input:-webkit-autofill,
+#loginForm .login-overlay-input:-webkit-autofill:hover,
+#loginForm .login-overlay-input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#48206f!important;
+  -webkit-box-shadow:inset 0 0 0 1000px #fff9ef!important;
+  border-radius:999px!important;
+}
+#loginForm .login-name-input{top:43.0%!important}
+#loginForm .login-pin-input{top:52.0%!important}
+#loginForm .login-overlay-button{
+  left:30.3%!important;
+  top:61.0%!important;
+  width:42.7%!important;
+  height:9.5%!important;
+  z-index:3!important;
+}
+
+</style>
+ `);
+
+ const modal=document.getElementById('editMissionModal');
+ const productInput=document.getElementById('editMissionProduct');
+ const urlInput=document.getElementById('editMissionUrl');
+ const saveButton=document.getElementById('editMissionSave');
+ const cancelButton=document.getElementById('editMissionCancel');
+ const message=document.getElementById('editMissionMessage');
+
+ productInput.value=mission.product_name||'';
+ urlInput.value=mission.reel_url||'';
+
+ function closeModal(){
+  modal.remove();
+ }
+
+ cancelButton.addEventListener('click',closeModal);
+
+ modal.addEventListener('click',e=>{
+  if(e.target===modal)closeModal();
+ });
+
+ productInput.focus();
+
+ saveButton.addEventListener('click',async()=>{
+  const productName=productInput.value.trim();
+  const reelUrl=urlInput.value.trim();
+
+  if(!productName){
+   message.style.color='#d35475';
+   message.textContent='กรุณากรอกชื่อสินค้า';
+   productInput.focus();
+   return;
+  }
+
+  if(!/^https?:\/\/\S+$/i.test(reelUrl)){
+   message.style.color='#d35475';
+   message.textContent='กรุณาตรวจสอบลิงก์คลิปอีกครั้ง';
+   urlInput.focus();
+   return;
+  }
+
+  if(
+   productName===mission.product_name &&
+   reelUrl===mission.reel_url
+  ){
+   message.style.color='#98758a';
+   message.textContent='ยังไม่มีข้อมูลที่เปลี่ยนแปลง';
+   return;
+  }
+
+  saveButton.disabled=true;
+  cancelButton.disabled=true;
+  saveButton.textContent='กำลังบันทึก...';
+  saveButton.style.opacity='.7';
+
+  try{
+   const {error}=await db.rpc('rm_owner_edit_mission',{
+    p_mission_id:id,
+    p_product_name:productName,
+    p_reel_url:reelUrl
+   });
+
+   if(error)throw error;
+
+   message.style.color='#249b62';
+   message.textContent='✓ บันทึกข้อมูลเรียบร้อยแล้ว';
+
+   missionCache[id].product_name=productName;
+   missionCache[id].reel_url=reelUrl;
+
+   setTimeout(async()=>{
+    closeModal();
+    await refreshAll();
+   },700);
+
+  }catch(e){
+   console.error('แก้ไขคลิปไม่สำเร็จ:',e);
+
+   message.style.color='#d35475';
+   message.textContent=e.message||'บันทึกไม่สำเร็จ กรุณาลองใหม่';
+
+   saveButton.disabled=false;
+   cancelButton.disabled=false;
+   saveButton.textContent='💗 บันทึกข้อมูล';
+   saveButton.style.opacity='1';
+  }
+ });
+}
+
+
+async function signedProofUrl(path){
+ if(/^https?:\/\//i.test(path))return path;
+ const {data,error}=await db.storage.from(BUCKET).createSignedUrl(path,300);
+ if(error)throw error;
+ return data.signedUrl
+}
+
+function openProofModal(missionId){
+
+   const mission=missionCache[missionId];
+ if(!mission){alert('ไม่พบข้อมูลคลิป กรุณารีเฟรชหน้าเว็บ');return}
+ document.getElementById('proofModalOverlay')?.remove();
+ const owner=profileMap[mission.owner_id]||{};
+ const overlay=document.createElement('div');
+ overlay.id='proofModalOverlay';
+ overlay.className='proof-modal-overlay';
+ overlay.innerHTML=`
+  <div class="proof-modal-frame" role="dialog" aria-modal="true" aria-label="ส่งหลักฐานภารกิจ">
+   <img class="proof-modal-art" src="proof-background-new.webp" alt="หน้าต่างส่งหลักฐานธีมแมวพ่อมด">
+   <div class="proof-modal-details">
+    <div>🎬 ชื่อคลิป: ${esc(mission.product_name||'-')}</div>
+    <div>👤 เจ้าของคลิป: ${esc(owner.display_name||'สมาชิก')}</div>
+   </div>
+   <input id="prooffile-${missionId}" type="file" accept="image/*" style="display:none">
+   <button type="button" class="proof-modal-upload" id="proofChooseButton" aria-label="เลือกรูปหลักฐาน">
+    <span id="proofUploadHint" style="color:#57218c;font-weight:800;text-align:center;font-size:clamp(12px,3vw,17px)">แตะเพื่อเลือกรูปหลักฐาน</span>
+    <div class="proof-modal-upload-label" id="proofpreview-${missionId}"></div>
+   </button>
+   <div class="proof-modal-status" id="proofModalStatus">เลือกรูปภาพจากอุปกรณ์ของคุณ</div>
+   <button type="button" class="proof-modal-close" aria-label="ปิดหน้าต่าง" onclick="closeProofModal()">ปิด</button>
+   <button type="button" class="proof-modal-send" id="proofSendButton" onclick="sendProof('${missionId}')">ส่งหลักฐาน</button>
+  </div>`;
+ document.body.appendChild(overlay);
+ const input=document.getElementById('prooffile-'+missionId);
+ document.getElementById('proofChooseButton').addEventListener('click',()=>input.click());
+ input.addEventListener('change',()=>previewMissionProof(missionId,input));
+ overlay.addEventListener('click',e=>{if(e.target===overlay)closeProofModal()});
+ document.addEventListener('keydown',proofModalEscape);
+}
+function proofModalEscape(e){if(e.key==='Escape')closeProofModal()}
+function closeProofModal(){
+ document.getElementById('proofModalOverlay')?.remove();
+ document.removeEventListener('keydown',proofModalEscape);
+}
+function previewMissionProof(missionId,input){
+ const preview=$('proofpreview-'+missionId);
+ const hint=$('proofUploadHint');
+ const status=$('proofModalStatus');
+ if(!preview)return;
+ preview.innerHTML='';
+ const file=input.files && input.files[0];
+ if(!file)return;
+ if(!file.type.startsWith('image/')){
+  orangePopup({title:'ไฟล์ไม่ถูกต้อง 🍊',message:'กรุณาเลือกไฟล์รูปภาพเท่านั้น',icon:'📷'});
+  input.value='';
+  return;
+ }
+ if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+ const url=URL.createObjectURL(file);
+ preview.dataset.url=url;
+ const img=document.createElement('img');
+ img.src=url;
+ img.alt='ภาพตัวอย่างหลักฐาน';
+ img.style.maxWidth='94%';
+ img.style.maxHeight='100%';
+ img.style.objectFit='contain';
+ img.style.borderRadius='12px';
+ preview.appendChild(img);
+ if(hint)hint.style.display='none';
+ if(status)status.textContent='✓ เลือกรูปเรียบร้อยแล้ว';
+}
+
+async function sendProof(id){
+ const file=$('prooffile-'+id)?.files?.[0];
+ const status=$('proofModalStatus');
+ const sendButton=$('proofSendButton');
+ const showProofMessage=async(title,message,icon='🍊')=>{
+  await orangePopup({title,message,icon});
+ };
+ if(!file){await showProofMessage('ยังไม่ได้เลือกรูป','กรุณาเลือกรูปหลักฐานก่อนกดส่งนะคะ','📷');return}
+ if(!file.type.startsWith('image/')){await showProofMessage('ไฟล์ไม่ถูกต้อง','กรุณาเลือกไฟล์รูปภาพเท่านั้น','📷');return}
+ if(file.size>10*1024*1024){await showProofMessage('รูปมีขนาดใหญ่เกินไป','กรุณาเลือกรูปที่มีขนาดไม่เกิน 10 MB','📷');return}
+ try{
+  if(sendButton){sendButton.disabled=true;sendButton.style.opacity='.55'}
+  if(status)status.textContent='กำลังส่งหลักฐาน... กรุณารอสักครู่';
+  const {data:existing,error:checkError}=await db.from('mission_proofs')
+   .select('id,status,review_stage')
+   .eq('mission_id',id)
+   .eq('member_id',currentUser.id)
+   .order('created_at',{ascending:false})
+   .limit(1);
+  if(checkError)throw checkError;
+  if(existing?.length){
+   closeProofModal();
+   await showProofMessage('มีหลักฐานของคลิปนี้แล้ว','คุณเคยส่งหลักฐานของคลิปนี้แล้ว กรุณาไปที่ส่วน “หลักฐานที่ฉันส่ง” เพื่อดูสถานะหรือเปลี่ยนรูป');
+   return;
+  }
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const path=`${id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(upError)throw upError;
+  const {error}=await db.from('mission_proofs').insert({
+   mission_id:id,member_id:currentUser.id,image_url:path,
+   status:'pending',review_stage:'owner_pending',revision_count:0
+  });
+  if(error){await db.storage.from(BUCKET).remove([path]);throw error}
+  closeProofModal();
+  await refreshAll();
+  await showProofMessage('ส่งหลักฐานเรียบร้อยแล้ว!','คุณทำภารกิจคลิปถัดไปได้เลย 🧡\nสถานะ: รอเจ้าของคลิปตรวจ','🌟');
+ }catch(e){
+  if(status)status.textContent='ส่งไม่สำเร็จ กรุณาลองอีกครั้ง';
+  await showProofMessage('ส่งหลักฐานไม่สำเร็จ',e.message||'กรุณาลองใหม่อีกครั้ง');
+ }finally{
+  if(sendButton&&document.body.contains(sendButton)){sendButton.disabled=false;sendButton.style.opacity='1'}
+ }
+}
+
+async function replaceProof(id){
+ const file=$('replacefile-'+id)?.files?.[0];
+ if(!file){alert('กรุณาเลือกรูปใหม่');return}
+ if(!file.type.startsWith('image/')||file.size>10*1024*1024){
+  alert('กรุณาเลือกไฟล์รูปไม่เกิน 10 MB');
+  return;
+ }
+
+ try{
+  const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  const oldProof=missionCacheProof[id];
+
+  if(!oldProof)throw new Error('ไม่พบข้อมูลหลักฐาน กรุณารีเฟรชหน้าเว็บ');
+
+  if(oldProof.status==='approved'||oldProof.review_stage==='approved'){
+   throw new Error('หลักฐานที่อนุมัติแล้วไม่สามารถเปลี่ยนรูปได้');
+  }
+
+  const allowedStages=['owner_pending','admin_pending','member_revision'];
+  if(!allowedStages.includes(oldProof.review_stage||'owner_pending')&&oldProof.status!=='returned'){
+   throw new Error('ไม่สามารถเปลี่ยนรูปในสถานะนี้ได้');
+  }
+
+  const path=`${oldProof.mission_id}/${currentUser.id}/${crypto.randomUUID()}.${ext}`;
+  const {error:upError}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});
+  if(upError)throw upError;
+
+  const {error}=await db.rpc('rm_v2_member_replace_proof',{
+   p_proof_id:id,
+   p_image_path:path
+  });
+
+  if(error){
+   await db.storage.from(BUCKET).remove([path]);
+   throw error;
+  }
+
+  await refreshAll();
+
+  const nextQueue=
+   oldProof.review_stage==='admin_pending'||
+   oldProof.review_stage==='member_revision'||
+   oldProof.status==='returned'
+    ? 'คิวแอดมินตรวจสอบ'
+    : 'คิวเจ้าของคลิปตรวจ';
+
+  alert('เปลี่ยนรูปหลักฐานเรียบร้อยแล้ว 🧡 รูปใหม่ถูกส่งเข้าคิว'+nextQueue+'แล้ว');
+ }catch(e){
+  console.error(e);
+  alert('เปลี่ยนรูปไม่สำเร็จ: '+e.message);
+ }
+}
+
+let missionCacheProof={};
+
+async function loadMyProofs(){
+
+ const {data,error}=await db.from('mission_proofs')
+  .select('*')
+  .eq('member_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
+ if(error){
+  $('myProofs').textContent=error.message;
+  return;
+ }
+
+ missionCacheProof={};
+ const latestByMission=new Map();
+
+ for(const p of (data||[])){
+  if(!latestByMission.has(p.mission_id)){
+   latestByMission.set(p.mission_id,p);
+   missionCacheProof[p.id]=p;
+  }
+ }
+
+ const latestProofs=Array.from(latestByMission.values());
+
+ const cards=await Promise.all(latestProofs.map(async p=>{
+  const m=missionCache[p.mission_id]||{};
+  let url='';
+  try{url=await signedProofUrl(p.image_url)}
+  catch(e){console.error('โหลดรูปหลักฐานไม่สำเร็จ:',e)}
+
+  return `<div class="item">
+   <b>${esc(m.product_name||'ภารกิจ')}</b>
+   <span class="pill">${reviewStageText(p.review_stage)}</span>
+   <p>สถานะ: ${reviewStageText(p.review_stage)}<br>
+   แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
+   ${p.admin_review_note?`<br>หมายเหตุแอดมิน: ${esc(p.admin_review_note)}`:''}</p>
+   ${url?`<img class="proofimg" src="${esc(url)}" alt="หลักฐาน">`:''}
+
+   ${p.status!=='approved'&&p.review_stage!=='approved'&&
+     (['owner_pending','admin_pending','member_revision'].includes(p.review_stage||'owner_pending')||p.status==='returned')?`
+    <label class="small">ต้องการแก้ไขรูปหลักฐานใช่ไหม? เลือกรูปใหม่ได้เลย โดยรูปเดิมจะถูกเก็บไว้ในประวัติ</label>
+    <input type="file" accept="image/*" id="replacefile-${p.id}">
+    <button class="secondary" onclick="replaceProof('${p.id}')">📷 เปลี่ยนรูปหลักฐาน</button>
+   `:''}
+  </div>`;
+ }));
+
+ $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
+}
+
+async function reportIssue(){
+ const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();
+ if(!mission){alert('กรุณากรอกรหัสภารกิจ');return}
+ try{
+  const {error}=await db.from('mission_issues').insert({
+   mission_id:mission,reporter_id:currentUser.id,issue_type:type,details
+  });
+  if(error)throw error;
+  alert('ส่งรายงานแล้ว');
+  $('issueDetails').value='';
+ }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
+}
+
+async function requestLeave(){
+ const start=$('leaveStart').value,end=$('leaveEnd').value,reason=$('leaveReason').value.trim();
+ if(!start||!end||end<start){alert('กรุณาเลือกวันที่ให้ถูกต้อง');return}
+ try{
+  const {error}=await db.from('leave_requests').insert({
+   member_id:currentUser.id,start_date:start,end_date:end,reason
+  });
+  if(error)throw error;
+  alert('ส่งคำขอลาแล้ว')
+ }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
+}
+
+async function adminSetProof(id,decision){
+ let note=null;
+ if(decision==='returned'){
+  note=prompt('กรุณาระบุสิ่งที่สมาชิกต้องแก้ไข (จำเป็น)');
+  if(note===null)return;
+  if(!note.trim()){alert('กรุณาระบุเหตุผลที่ส่งกลับแก้ไข');return}
+ }
+ try{
+  const {error}=await db.rpc('rm_v3_admin_review_proof',{
+   p_proof_id:id,p_decision:decision,p_note:note
+  });
+  if(error)throw error;
+  alert(decision==='approved'?'อนุมัติหลักฐานแล้ว':'ส่งหลักฐานกลับให้สมาชิกแก้ไขแล้ว');
+  await refreshAll();
+ }catch(e){alert('อัปเดตหลักฐานไม่สำเร็จ: '+e.message)}
+}
+
+async function ownerReviewProof(id,decision){
+ let note=null;
+ if(decision==='rejected'){
+  note=prompt('ระบุเหตุผลที่หลักฐานยังไม่ถูกต้อง เพื่อส่งให้แอดมินตรวจสอบ (ไม่บังคับ)');
+  if(note===null)return;
+ }
+ try{
+  const {error}=await db.rpc('rm_v3_owner_review_proof',{
+   p_proof_id:id,p_decision:decision,p_note:note
+  });
+  if(error)throw error;
+  alert(decision==='approved'?'ยืนยันหลักฐานถูกต้องแล้ว ภารกิจนี้นับว่าสำเร็จ':'ส่งหลักฐานให้แอดมินตรวจสอบต่อแล้ว');
+  await refreshAll();
+ }catch(e){alert('ตรวจหลักฐานไม่สำเร็จ: '+e.message)}
+}
+
+async function adminSetMission(id,status){
+ try{
+  const {error}=await db.rpc('rm_v2_admin_set_mission_status',{
+   p_mission_id:id,p_status:status,p_admin_note:$('note-'+id).value.trim()||null
+  });
+  if(error)throw error;
+  alert('อัปเดตสถานะคลิปแล้ว');
+  await loadAdmin()
+ }catch(e){alert('อัปเดตคลิปไม่สำเร็จ: '+e.message)}
+}
+
+async function leaveStatus(id,status){
+ try{
+  const {error}=await db.from('leave_requests').update({status}).eq('id',id);
+  if(error)throw error;
+  await loadAdmin()
+ }catch(e){alert('อัปเดตคำขอลาไม่สำเร็จ: '+e.message)}
+}
+
+
+async function loadOwnerReviewQueue(){
+ const box=$('ownerReviewQueue');
+ if(!box)return;
+ try{
+  const {data:owned,error}=await db.from('missions')
+   .select('id,product_name,mission_date')
+   .eq('owner_id',currentUser.id);
+  if(error)throw error;
+
+  const ids=(owned||[]).map(m=>m.id);
+  if(!ids.length){
+   box.textContent='คุณยังไม่มีคลิปที่ส่งเข้าร่วมภารกิจ';
+   return;
+  }
+
+  const missionById={};
+  (owned||[]).forEach(m=>missionById[m.id]=m);
+
+  const {data:allProofs,error:pe}=await db.from('mission_proofs')
+   .select('*')
+   .in('mission_id',ids)
+   .order('created_at',{ascending:false});
+  if(pe)throw pe;
+
+  // เลือกเฉพาะหลักฐานล่าสุดต่อสมาชิกต่อภารกิจ
+  const latestByMemberMission=new Map();
+  for(const p of (allProofs||[])){
+   const key=p.mission_id+'_'+p.member_id;
+   if(!latestByMemberMission.has(key)){
+    latestByMemberMission.set(key,p);
+   }
+  }
+
+  const proofs=Array.from(latestByMemberMission.values())
+   .filter(p=>p.review_stage==='owner_pending');
+
+  if(!proofs.length){
+   box.textContent='ไม่มีหลักฐานรอตรวจในขณะนี้';
+   return;
+  }
+
+  const cards=await Promise.all(proofs.map(async p=>{
+   const member=profileMap[p.member_id]||{};
+   let image='';
+let imageError='';
+
+try{
+ image=await signedProofUrl(p.image_url);
+}catch(e){
+ imageError=e.message||String(e);
+ console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
+}
+
+   const m=missionById[p.mission_id]||{};
+
+   return `<div class="item">
+    <b>${esc(member.display_name||'สมาชิก')} · LINE ${esc(member.line_name||'-')}</b>
+    <p>คลิป: ${esc(m.product_name||'ภารกิจ')} · วันที่ ${esc(m.mission_date||'-')}<br>
+    ส่งเมื่อ: ${new Date(p.created_at).toLocaleString('th-TH')}</p>
+    ${image
+      ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="รูปหลักฐานจากสมาชิก"></a>`
+      : '<p>ไม่สามารถโหลดรูปหลักฐานได้</p>'}
+    <button class="success" onclick="ownerReviewProof('${p.id}','approved')">✓ ถูกต้อง</button>
+    <button class="secondary" onclick="ownerReviewProof('${p.id}','rejected')">ไม่ถูกต้อง ส่งให้แอดมิน</button>
+   </div>`;
+  }));
+
+  box.innerHTML=cards.join('');
+ }catch(e){
+  box.textContent='โหลดคิวตรวจไม่สำเร็จ: '+e.message;
+ }
+}
+
+
+
+async function loadAdmin(){
+ const {data:missions,error}=await db.from('missions')
+  .select('*').order('created_at',{ascending:false}).limit(200);
+
+ if(error){
+  $('adminMissions').textContent=error.message;
+  return;
+ }
+
+ await getProfiles();
+ let html='';
+
+ for(const m of (missions||[])){
+  const owner=profileMap[m.owner_id]||{};
+
+  const {data:allProofs,error:proofError}=await db.from('mission_proofs')
+   .select('*')
+   .eq('mission_id',m.id)
+   .order('created_at',{ascending:false});
+
+  if(proofError)throw proofError;
+     // แสดงหลักฐานล่าสุดเพียง 1 รายการต่อสมาชิกต่อภารกิจ
+  const latestByMember=new Map();
+
+  for(const p of (allProofs||[])){
+   if(!latestByMember.has(p.member_id)){
+    latestByMember.set(p.member_id,p);
+   }
+  }
+
+  const proofs=Array.from(latestByMember.values());
+
+  html+=`<div class="item">
+   <b>${esc(m.product_name)}</b>
+   <p>เจ้าของ: ${esc(owner.display_name||m.owner_id)} · LINE: ${esc(owner.line_name||'-')}<br>
+   <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิป</a><br>
+   สถานะคลิป: ${statusText(m.status)}</p>`;
+
+  if(!proofs.length){
+   html+='<p class="small">ยังไม่มีสมาชิกส่งหลักฐาน</p>';
+  }
+
+  for(const p of proofs){
+   let image='';
+let imageError='';
+
+try{
+ image=await signedProofUrl(p.image_url);
+}catch(e){
+ imageError=e.message||String(e);
+ console.error('โหลดรูปหลักฐานแอดมินไม่สำเร็จ',e);
+}
+
+   const member=profileMap[p.member_id]||{};
+
+   // แอดมินตรวจแทนเจ้าของคลิปได้ทันที
+   const canAdminReview=[
+    'owner_pending',
+    'admin_pending'
+   ].includes(p.review_stage);
+
+   html+=`<div class="item">
+    <b>หลักฐานจาก ${esc(member.display_name||p.member_id)}</b>
+
+    <p>
+     LINE: ${esc(member.line_name||'-')} · สถานะ: ${reviewStageText(p.review_stage)}<br>
+     แก้ไขหลักฐานแล้ว ${Number(p.revision_count||0)} ครั้ง
+     ${p.owner_review_note?`<br>หมายเหตุเจ้าของคลิป: ${esc(p.owner_review_note)}`:''}
+     ${p.admin_review_note?`<br>หมายเหตุแอดมิน: ${esc(p.admin_review_note)}`:''}
+    </p>
+
+    ${image
+      ? `<a href="${esc(image)}" target="_blank" rel="noopener"><img class="reviewimg" src="${esc(image)}" alt="หลักฐานสมาชิก"></a>`
+      : `<p style="color:#b42318">เปิดรูปไม่สำเร็จ: ${esc(imageError||'ไม่ทราบสาเหตุ')}</p>`} 
+
+    ${canAdminReview
+      ? `
+       <button class="success" onclick="adminSetProof('${p.id}','approved')">
+        ✓ แอดมินอนุมัติหลักฐาน
+       </button>
+       <button class="secondary" onclick="adminSetProof('${p.id}','returned')">
+        ส่งหลักฐานกลับให้สมาชิกแก้ไข
+       </button>
+      `
+      : `<span class="pill">${reviewStageText(p.review_stage)}</span>`
+    }
+   </div>`;
+  }
+
+  html+='</div>';
+ }
+
+ $('adminMissions').innerHTML=html||'ยังไม่มีภารกิจ';
+
+ const {data:leaves,error:le}=await db.from('leave_requests')
+  .select('*').order('created_at',{ascending:false});
+
+ if(le){
+  $('adminLeaves').textContent=le.message;
+ }else{
+  $('adminLeaves').innerHTML=(leaves||[]).map(l=>{
+   const p=profileMap[l.member_id]||{};
+   return `<div class="item">
+    สมาชิก ${esc(p.display_name||l.member_id)} · LINE ${esc(p.line_name||'-')}
+    <p>${esc(l.start_date)} ถึง ${esc(l.end_date)} · ${esc(l.reason||'')}<br>
+    สถานะ: ${esc(l.status)}</p>
+    <button onclick="leaveStatus('${l.id}','approved')">อนุมัติลา</button>
+    <button class="secondary" onclick="leaveStatus('${l.id}','rejected')">ไม่อนุมัติ</button>
+   </div>`;
+  }).join('')||'ไม่มีคำขอ';
+ }
+
+ const {data:issues,error:ie}=await db.from('mission_issues')
+  .select('*').order('created_at',{ascending:false});
+
+ if(ie){
+  $('adminIssues').textContent=ie.message;
+ }else{
+  $('adminIssues').innerHTML=(issues||[]).map(i=>
+   `<div class="item">
+    ${esc(i.issue_type)}
+    <p>${esc(i.details||'-')}<br>
+    ภารกิจ: ${esc(i.mission_id)}<br>
+    ผู้แจ้ง: ${esc(profileMap[i.reporter_id]?.display_name||i.reporter_id)}</p>
+   </div>`
+  ).join('')||'ไม่มีรายงาน';
+ }
+ await loadAdminSummary();
+}
+
+async function loadAdminSummary(){
+ const box=$('adminSummary');if(!box||currentProfile?.role!=='admin')return;
+ try{
+  const [profilesRes,missionsRes,proofsRes,leavesRes]=await Promise.all([
+   db.from('profiles').select('id,role'),
+   db.from('missions').select('id,owner_id,mission_date'),
+   db.from('mission_proofs').select('id,mission_id,member_id,status,review_stage,created_at').order('created_at',{ascending:false}),
+   db.from('leave_requests').select('member_id,start_date,end_date,status')
+  ]);
+  for(const r of [profilesRes,missionsRes,proofsRes,leavesRes])if(r.error)throw r.error;
+  const profiles=profilesRes.data||[],missions=missionsRes.data||[],proofs=proofsRes.data||[],leaves=leavesRes.data||[];
+  const dailyMissions=missions.filter(m=>m.mission_date===today());
+  const submitters=new Set(dailyMissions.map(m=>m.owner_id));
+  const latest=new Map();
+  for(const p of proofs){const k=p.mission_id+'_'+p.member_id;if(!latest.has(k))latest.set(k,p)}
+  const approvedCount=[...latest.values()].filter(p=>p.status==='approved'||p.review_stage==='approved').length;
+  const revisionCount=[...latest.values()].filter(p=>p.review_stage==='member_revision'||p.status==='returned').length;
+  const pendingCount=[...latest.values()].filter(p=>p.review_stage==='owner_pending'||p.review_stage==='admin_pending').length;
+  const onLeave=new Set(leaves.filter(l=>l.status==='approved'&&l.start_date<=today()&&l.end_date>=today()).map(l=>l.member_id));
+  let completedMembers=0;
+  for(const member of profiles){
+   if(onLeave.has(member.id))continue;
+   const expected=dailyMissions.filter(m=>m.owner_id!==member.id);
+   if(!expected.length)continue;
+   const done=expected.filter(m=>{const p=latest.get(m.id+'_'+member.id);return p&&(p.status==='approved'||p.review_stage==='approved')}).length;
+   if(done>=expected.length)completedMembers++;
+  }
+  const cards=[
+   ['สมาชิกทั้งหมด',profiles.length],
+   ['สมาชิกส่งคลิปวันนี้',submitters.size],
+   ['สมาชิกทำภารกิจเพื่อนครบ',completedMembers],
+   ['คลิปทั้งหมด',missions.length],
+   ['คลิปที่ส่งวันนี้',dailyMissions.length],
+   ['หลักฐานอนุมัติแล้ว',approvedCount],
+   ['หลักฐานรอแก้ไข',revisionCount],
+   ['หลักฐานรอตรวจ',pendingCount],
+   ['สมาชิกที่ลาอยู่',onLeave.size]
+  ];
+  box.innerHTML=cards.map(([label,value])=>`<div class="summary-box"><strong>${Number(value).toLocaleString('th-TH')}</strong><span>${label}</span></div>`).join('');
+ }catch(e){box.innerHTML=`<div class="status">โหลดสรุปแอดมินไม่สำเร็จ: ${esc(e.message)}</div>`}
+}
+
+async function refreshAll(){
+ await loadMemberMissions();
+ await loadMyProofs();
+ await loadOwnerReviewQueue();
+ if(currentProfile.role==='admin')await loadAdmin()
+}
+
+let lastThailandDay=today();
+setInterval(async()=>{
+ if(!currentUser)return;
+ const day=today();
+ if(day!==lastThailandDay){
+  lastThailandDay=day;
+  try{await refreshAll()}catch(e){console.error('Daily refresh failed',e)}
+ }
+},60000);
+
+window.addEventListener('load',async()=>{
+ const {data:{session}}=await db.auth.getSession();
+ if(session){
+  try{
+   currentUser=session.user;
+   await loadProfile(currentUser);
+   await enterApp()
+  }catch(e){
+   console.error(e);
+   msg(e.message)
+  }
+ }
+});
+</script>
+</body>
+</html>

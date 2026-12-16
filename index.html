@@ -1062,20 +1062,37 @@ async function submitMission(){
  }catch(e){alert('ส่งไม่สำเร็จ: '+e.message)}
 }
 
-async function recordClick(id){
- const m=missionCache[id];if(!m)return;
- if(m.owner_id===currentUser.id){alert('ไม่สามารถกดคลิปของตัวเองได้');return}
- try{
-  const {error}=await db.from('mission_clicks').insert({mission_id:m.id,member_id:currentUser.id});
-  if(error&&!String(error.message).toLowerCase().includes('duplicate')&&!String(error.code||'').includes('23505'))throw error;
-  window.open(m.reel_url,'_blank','noopener');await refreshAll()
- }catch(e){alert('บันทึกคลิกไม่สำเร็จ: '+e.message)}
-}
 
-async function getProgress(m){
- const {data,error}=await db.rpc('rm_v2_mission_progress',{p_mission_id:m.id});
- if(error)return null;
- return Array.isArray(data)?data[0]:data
+async function recordClick(id){
+  const m=missionCache[id];
+  if(!m)return;
+
+  if(m.owner_id===currentUser.id){
+    alert('ไม่สามารถกดคลิปของตัวเองได้');
+    return;
+  }
+
+  try{
+    const {error}=await db.from('mission_clicks').insert({
+      mission_id:m.id,
+      member_id:currentUser.id
+    });
+
+    if(error &&
+      !String(error.message).toLowerCase().includes('duplicate') &&
+      !String(error.code||'').includes('23505')
+    )throw error;
+
+    // จำคลิปที่กำลังจะออกไปดู
+    sessionStorage.setItem('rm_pending_proof_mission',m.id);
+
+    window.open(m.reel_url,'_blank','noopener');
+
+    await refreshAll();
+
+  }catch(e){
+    alert('บันทึกคลิกไม่สำเร็จ: '+e.message);
+  }
 }
 
 function progressHtml(p){

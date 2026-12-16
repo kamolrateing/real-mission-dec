@@ -1148,7 +1148,7 @@ async function loadMemberMissions(){
  const peerMissions=(all||[]).filter(m=>m.owner_id!==currentUser.id);
  const missionCards=await Promise.all(peerMissions.map(async m=>{
   const owner=profileMap[m.owner_id]||{};
-  const p=await getProgress(m);
+ const p=null;
   const isOwner=m.owner_id===currentUser.id;
 
   const {data:myProofs}=await db

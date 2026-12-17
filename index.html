@@ -561,6 +561,21 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   <div id="lineEditArea" class="hidden"><input id="editLine" placeholder="ชื่อ LINE ที่ใช้ในกลุ่ม"><button onclick="saveLine()">บันทึกชื่อ LINE</button><button class="secondary" onclick="toggleLineEdit(false)">ยกเลิก</button></div>
  </div> 
 
+<div class="item" id="facebookNameSection">
+  <h3>📘 ชื่อ Facebook ของฉัน</h3>
+  <p class="sub">ข้อมูลนี้จะแสดงให้คุณและแอดมินเท่านั้น</p>
+  <input
+    id="editFacebookName"
+    type="text"
+    maxlength="100"
+    placeholder="กรอกชื่อ Facebook ที่ใช้จริง"
+  >
+  <button type="button" onclick="saveFacebookName()">
+    💾 บันทึกชื่อ Facebook
+  </button>
+  <div id="facebookNameStatus" class="sub"></div>
+</div>
+
 <div class="item">
   <h3>🔐 เปลี่ยนชื่อผู้ใช้เข้าสู่ระบบ</h3>
   <p class="sub">ชื่อผู้ใช้ปัจจุบันของคุณ</p>
@@ -738,8 +753,10 @@ $('meLineName').textContent='LINE: '+(currentProfile.line_name||'ยังไม
  }
  showPage('me');
  if(!currentProfile.line_name)toggleLineEdit(true);
+ await loadFacebookName();
  await refreshAll();
 }
+
 
 async function login(){
  if(!db){msg('กรุณาเชื่อมต่อ Supabase ก่อน');return}
@@ -784,6 +801,52 @@ async function saveLine(){
   toggleLineEdit(false);
   alert('บันทึกชื่อ LINE แล้ว')
  }catch(e){alert('บันทึกไม่สำเร็จ: '+e.message)}
+}
+
+async function saveFacebookName(){
+  const name = $('editFacebookName').value.trim();
+  const status = $('facebookNameStatus');
+
+  if(!name){
+    status.textContent = 'กรุณากรอกชื่อ Facebook ก่อนนะ';
+    return;
+  }
+
+async function loadFacebookName(){
+  try{
+    const { data, error } = await db
+      .from('profile_private')
+      .select('facebook_name')
+      .eq('user_id', currentUser.id)
+      .maybeSingle();
+
+    if(error) throw error;
+
+    $('editFacebookName').value = data?.facebook_name || '';
+    $('facebookNameStatus').textContent =
+      data?.facebook_name ? 'บันทึกชื่อ Facebook ไว้แล้ว 🧡' : 'ยังไม่ได้บันทึกชื่อ Facebook';
+  }catch(e){
+    $('facebookNameStatus').textContent = 'โหลดข้อมูลไม่สำเร็จ: ' + e.message;
+  }
+}
+
+  try{
+    status.textContent = 'กำลังบันทึก...';
+
+    const { error } = await db
+      .from('profile_private')
+      .upsert({
+        user_id: currentUser.id,
+        facebook_name: name,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'user_id' });
+
+    if(error) throw error;
+
+    status.textContent = 'บันทึกชื่อ Facebook เรียบร้อยแล้ว 🧡';
+  }catch(e){
+    status.textContent = 'บันทึกไม่สำเร็จ: ' + e.message;
+  }
 }
 
 function orangePopup({

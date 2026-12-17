@@ -1583,57 +1583,6 @@ function closeProofModal(){
  document.getElementById('proofModalOverlay')?.remove();
  document.removeEventListener('keydown',proofModalEscape);
 }
-
-
-let proofReturnCheckRunning = false;
-
-async function openPendingProofAfterReturn(){
-  const missionId = sessionStorage.getItem('rm_pending_proof_mission');
-
-  if(!missionId || !currentUser ||
-     document.visibilityState !== 'visible' ||
-     proofReturnCheckRunning) return;
-
-  proofReturnCheckRunning = true;
-
-  try{
-    if(!missionCache[missionId]){
-      console.warn('ไม่พบข้อมูลภารกิจ:', missionId);
-      return;
-    }
-
-    const {data,error} = await db
-      .from('mission_proofs')
-      .select('id')
-      .eq('mission_id',missionId)
-      .eq('member_id',currentUser.id)
-      .limit(1);
-
-    if(error) throw error;
-
-    sessionStorage.removeItem('rm_pending_proof_mission');
-
-    if(!data || data.length === 0){
-      openProofModal(missionId);
-    }
-
-  }catch(e){
-    console.error('Auto proof popup error:',e);
-  }finally{
-    proofReturnCheckRunning = false;
-  }
-}
-
-window.addEventListener('focus',()=>{
-  setTimeout(openPendingProofAfterReturn,250);
-});
-
-document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState === 'visible'){
-    setTimeout(openPendingProofAfterReturn,250);
-  }
-});
-
   
 let proofReturnCheckRunning = false;
 

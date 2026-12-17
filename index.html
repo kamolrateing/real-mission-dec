@@ -487,6 +487,31 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   -webkit-text-stroke: 0 !important;
 }
 
+/* LOGIN: กรอบสั้นและโปร่งใส */
+#loginForm .login-overlay-input {
+  left: 37% !important;
+  width: 44% !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+#loginForm .login-overlay-input:focus,
+#loginForm .login-overlay-input:not(:placeholder-shown) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#loginForm .login-overlay-input:-webkit-autofill,
+#loginForm .login-overlay-input:-webkit-autofill:hover,
+#loginForm .login-overlay-input:-webkit-autofill:focus {
+  -webkit-box-shadow: inset 0 0 0 1000px transparent !important;
+  background: transparent !important;
+}
+
 </style>
 </head>
 <body>

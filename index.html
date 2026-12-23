@@ -380,7 +380,7 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   line-height: 1.3 !important;
   font-weight: 700 !important;
 }
-  
+
 /* ปรับข้อความให้เหมือนหัวข้อส่งหลักฐานภารกิจ */
 
 /* ชื่อคลิปและเจ้าของคลิป */
@@ -423,7 +423,7 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
   font-weight: 800 !important;
 
   -webkit-text-stroke: 0.4px white;
-  text-shadow:
+    text-shadow:
     0 1px 0 white,
     0 2px 3px rgba(87, 30, 145, 0.4);
 }
@@ -639,7 +639,7 @@ body:has(#authCard:not(.hidden)) main{max-width:560px;margin:12px auto;padding:0
 <nav id="bottomNav" class="bottom-nav hidden" aria-label="เมนูหลัก">
  <button class="active" data-page="me" onclick="showPage('me')"><span class="nav-icon">👤</span>ฉัน</button>
  <button data-page="submit" onclick="showPage('submit')"><span class="nav-icon">🔗</span>ลงลิงก์</button>
- <button data-page="missions" onclick="showPage('missions')"><span class="nav-icon">🎯</span>ภารกิจ</button>
+  <button data-page="missions" onclick="showPage('missions')"><span class="nav-icon">🎯</span>ภารกิจ</button>
  <button data-page="proofs" onclick="showPage('proofs')"><span class="nav-icon">📸</span>ส่งงาน</button>
  <button data-page="owner" onclick="showPage('owner')"><span class="nav-icon">🤝</span>เพื่อนกดงานฉัน</button>
  <button data-page="admin" class="admin-nav hidden" id="adminNavButton" onclick="showPage('admin')"><span class="nav-icon">🛠️</span>แอดมิน</button>
@@ -903,7 +903,7 @@ function orangePopup({
         heading.textContent = icon;
 
     const titleEl = document.createElement('div');
-    titleEl.style.cssText =
+        titleEl.style.cssText =
       'font-size:20px;font-weight:800;color:#a94b08;margin-bottom:10px;';
     titleEl.textContent = title;
 
@@ -1187,7 +1187,7 @@ function progressHtml(p){
  if(!p)return '<p class="small">ความคืบหน้า: รอติดตั้งระบบคำนวณ</p>';
  const total=Number(p.eligible_count||0),done=Number(p.approved_count||0);
  const pct=total?Math.min(100,done/total*100):0;
- return `<p class="small">อนุมัติแล้ว ${done}/${total} คน · คลิก ${Number(p.click_count||0)} ครั้ง</p>
+   return `<p class="small">อนุมัติแล้ว ${done}/${total} คน · คลิก ${Number(p.click_count||0)} ครั้ง</p>
  <div class="progress"><span style="width:${pct}%"></span></div>
  ${total>0&&done>=total?'<span class="complete">✓ ครบจำนวนแล้ว</span>':''}`
 }
@@ -1385,6 +1385,241 @@ async function editMission(id){
      ">📝</div>
 
      <div style="font-size:21px;font-weight:800;color:#a34f79">
+           แก้ไขภารกิจของฉัน
+     </div>
+     <div style="font-size:13px;color:#9b8290;margin-top:6px">
+      ปรับข้อมูลสินค้าและลิงก์คลิปให้ถูกต้อง
+     </div>
+    </div>
+
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🛍️ ชื่อสินค้า
+    </label>
+
+    <input id="editMissionProduct" type="text"
+     placeholder="กรอกชื่อสินค้า"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:15px;
+      outline:none;margin-bottom:17px;
+     ">
+
+    <label style="display:block;font-size:14px;font-weight:700;color:#76556a;margin-bottom:7px">
+     🔗 ลิงก์คลิป
+    </label>
+
+    <input id="editMissionUrl" type="url"
+     placeholder="วางลิงก์คลิปที่นี่"
+     style="
+      width:100%;box-sizing:border-box;
+      padding:13px 14px;
+      border:1px solid #f0d5e2;
+      border-radius:13px;
+      background:white;font-size:14px;
+      outline:none;margin-bottom:12px;
+     ">
+
+    <div style="
+     return `<p class="small">อนุมัติแล้ว ${done}/${total} คน · คลิก ${Number(p.click_count||0)} ครั้ง</p>
+ <div class="progress"><span style="width:${pct}%"></span></div>
+ ${total>0&&done>=total?'<span class="complete">✓ ครบจำนวนแล้ว</span>':''}`
+}
+
+
+async function loadMemberMissions(){
+ const {data:all,error}=await db
+  .from('missions')
+  .select('*')
+  .order('created_at',{ascending:true})
+  .limit(200);
+
+ if(error){
+  $('allMissions').textContent=error.message;
+  return;
+ }
+
+ const {data:mine,error:mineError}=await db
+  .from('missions')
+  .select('*')
+  .eq('owner_id',currentUser.id)
+  .order('created_at',{ascending:false});
+
+ if(mineError)throw mineError;
+
+ await getProfiles();
+ missionCache={};
+
+ (all||[]).forEach(m=>missionCache[m.id]=m);
+ (mine||[]).forEach(m=>missionCache[m.id]=m);
+
+ const daily=(all||[]).filter(m=>m.mission_date===today());
+
+ const owners=[
+  ...new Map(daily.map(m=>[m.owner_id,m])).values()
+ ].sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+
+ const ownerRanks={};
+ owners.forEach((m,i)=>ownerRanks[m.owner_id]=i+1);
+
+ const clipRanks={};
+ daily.slice()
+  .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at))
+  .forEach((m,i)=>clipRanks[m.id]=i+1);
+
+ const peerMissions=(all||[]).filter(m=>m.owner_id!==currentUser.id);
+ const missionCards=await Promise.all(peerMissions.map(async m=>{
+  const owner=profileMap[m.owner_id]||{};
+ const p=null;
+  const isOwner=m.owner_id===currentUser.id;
+
+  const {data:myProofs}=await db
+   .from('mission_proofs')
+   .select('id,status,review_stage')
+   .eq('mission_id',m.id)
+   .eq('member_id',currentUser.id)
+   .order('created_at',{ascending:false})
+   .limit(1);
+
+  const hasProof=(myProofs||[]).length>0;
+  const myProof=myProofs?.[0];
+
+  return `<div class="item">
+   <b>${esc(m.product_name)}</b>
+   <span class="pill">${statusText(m.status)}</span>
+
+   <p>
+    เจ้าของ: ${esc(owner.display_name||'สมาชิก')}
+    · LINE: ${esc(owner.line_name||'-')}<br>
+    วันที่: ${esc(m.mission_date)}
+    ${m.mission_date===today()
+      ? `· <span class="rank">อันดับเจ้าของ #${ownerRanks[m.owner_id]||'-'} · อันดับคลิป #${clipRanks[m.id]||'-'}</span>`
+      : ''}
+   </p>
+
+   ${progressHtml(p)}
+
+   ${isOwner
+     ? '<button disabled class="secondary">คลิปของคุณเอง</button>'
+     : `<button onclick="recordClick('${m.id}')">เปิดคลิปและบันทึกคลิก</button>
+       ${hasProof
+         ? `<p class="small">✓ ส่งหลักฐานแล้ว · ${reviewStageText(myProof.review_stage)} ดูสถานะและแก้ไขได้ในส่วนหลักฐานที่ฉันส่ง</p>`
+         : `
+<button type="button" style="background:linear-gradient(135deg,#8a4bc1,#63309b);color:white;width:100%;margin-top:12px" onclick="openProofModal('${m.id}')">📸 ส่งหลักฐานภารกิจ</button>
+`
+       }`
+   }
+  </div>`;
+ }));
+
+ $('allMissions').innerHTML=missionCards.join('')||'ยังไม่มีภารกิจ';
+
+ const mineCards=await Promise.all((mine||[]).map(async m=>{
+  const {data:allProofs,error:proofError}=await db
+   .from('mission_proofs')
+   .select('id,member_id,status,review_stage,created_at')
+   .eq('mission_id',m.id)
+   .order('created_at',{ascending:false});
+
+  if(proofError)throw proofError;
+
+  // เลือกหลักฐานล่าสุดของสมาชิกแต่ละคน
+  const latestByMember=new Map();
+
+  for(const p of (allProofs||[])){
+   if(!latestByMember.has(p.member_id)){
+    latestByMember.set(p.member_id,p);
+   }
+  }
+
+  // นับเฉพาะหลักฐานที่อนุมัติแล้วเท่านั้น
+  const successCount=Array.from(latestByMember.values())
+   .filter(p=>p.status==='approved'||p.review_stage==='approved')
+   .length;
+
+  return `<div class="item">
+   <b>${esc(m.product_name)}</b>
+
+   <p>
+    สถานะคลิปเจ้าของ: ${statusText(m.status)}<br>
+    หมายเหตุแอดมิน: ${esc(m.admin_note||'-')}
+   </p>
+
+   <p>
+    <a href="${esc(m.reel_url)}" target="_blank" rel="noopener">เปิดคลิปของฉัน</a>
+   </p>
+
+   <button type="button"
+    class="secondary"
+    onclick="editMission('${m.id}')">
+    ✏️ แก้ไขชื่อสินค้า / ลิงก์คลิป
+   </button>
+
+   <p class="small">
+    หลักฐานที่สมาชิกส่ง: ${successCount} รายการ (สำเร็จแล้ว)
+   </p>
+
+   <p class="small">
+    หมายเหตุ: แก้ไขได้ก่อนมีสมาชิกเริ่มภารกิจเท่านั้น
+   </p>
+  </div>`;
+ }));
+
+ $('myMissions').innerHTML=mineCards.join('')||'คุณยังไม่ได้ส่งภารกิจ';
+}
+
+
+async function editMission(id){
+ const mission=missionCache[id];
+
+ if(!mission){
+  alert('ไม่พบข้อมูลคลิป กรุณารีเฟรชหน้าเว็บ');
+  return;
+ }
+
+ if(mission.owner_id!==currentUser.id){
+  alert('คุณไม่มีสิทธิ์แก้ไขคลิปนี้');
+  return;
+ }
+
+ document.getElementById('editMissionModal')?.remove();
+
+ document.body.insertAdjacentHTML('beforeend',`
+  <div id="editMissionModal" style="
+   position:fixed;
+   inset:0;
+   z-index:99999;
+   background:rgba(55,35,45,.48);
+   backdrop-filter:blur(5px);
+   display:flex;
+   align-items:center;
+   justify-content:center;
+   padding:18px;
+  ">
+   <div style="
+    width:100%;
+    max-width:440px;
+    background:linear-gradient(145deg,#fffafd,#fff8f2);
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 18px 60px rgba(80,40,60,.22);
+    border:1px solid white;
+    animation:editMissionPop .22s ease;
+   ">
+    <div style="text-align:center;margin-bottom:22px">
+     <div style="
+      width:58px;height:58px;
+      margin:0 auto 12px;
+      border-radius:20px;
+      background:#ffe6f0;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:28px;
+     ">📝</div>
+          <div style="font-size:21px;font-weight:800;color:#a34f79">
            แก้ไขภารกิจของฉัน
      </div>
      <div style="font-size:13px;color:#9b8290;margin-top:6px">
@@ -1671,7 +1906,6 @@ function closeProofModal(){
  document.getElementById('proofModalOverlay')?.remove();
  document.removeEventListener('keydown',proofModalEscape);
 }
-  
 let proofReturnCheckRunning = false;
 
 async function openPendingProofAfterReturn(){
@@ -1721,7 +1955,7 @@ document.addEventListener('visibilitychange',()=>{
     setTimeout(openPendingProofAfterReturn,500);
   }
 });
- 
+
 function previewMissionProof(missionId,input){
  const preview=$('proofpreview-'+missionId);
  const hint=$('proofUploadHint');
@@ -1899,7 +2133,6 @@ async function loadMyProofs(){
 
  $('myProofs').innerHTML=cards.join('')||'คุณยังไม่เคยส่งหลักฐาน';
 }
-
 async function reportIssue(){
  const type=$('issueType').value,details=$('issueDetails').value.trim(),mission=$('issueMission').value.trim();
  if(!mission){alert('กรุณากรอกรหัสภารกิจ');return}
@@ -2182,7 +2415,6 @@ try{
  }
  await loadAdminSummary();
 }
-
 async function loadAdminSummary(){
  const box=$('adminSummary');if(!box||currentProfile?.role!=='admin')return;
  try{
@@ -2224,7 +2456,6 @@ async function loadAdminSummary(){
   box.innerHTML=cards.map(([label,value])=>`<div class="summary-box"><strong>${Number(value).toLocaleString('th-TH')}</strong><span>${label}</span></div>`).join('');
  }catch(e){box.innerHTML=`<div class="status">โหลดสรุปแอดมินไม่สำเร็จ: ${esc(e.message)}</div>`}
 }
-
 async function refreshAll(){
  await loadMemberMissions();
  await loadMyProofs();
